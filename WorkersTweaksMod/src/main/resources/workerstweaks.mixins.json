@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "workerstweaks.mixin",
+  "compatibilityLevel": "JAVA_${java}",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [],
+  "client": [
+    "OptionsPagesMixin",
+    "MinecraftMixin",
+    "HudIngameMixin"
+  ]
+}

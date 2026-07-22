@@ -1,0 +1,39 @@
+{
+	"schemaVersion": 1,
+	"id": "workerstweaks",
+	"version": "${version}",
+	"name": "Worker's Tweaks",
+	"description": "Quality of life worker and building tweaks for Better than Adventure.",
+	"authors": [
+		"Antigravity"
+	],
+	"contact": {
+		"homepage": "",
+		"sources": ""
+	},
+	"icon": "icon.png",
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"main": [
+			"workerstweaks.WorkersTweaksMod"
+		],
+		"beforeGameStart": [
+			"workerstweaks.WorkersTweaksMod"
+		],
+		"afterGameStart": [
+			"workerstweaks.WorkersTweaksMod"
+		]
+	},
+	"mixins": [
+		"workerstweaks.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=${fabricloader}",
+		"minecraft": ">=8.0-beta.2",
+		"java": ">=${java}"
+	},
+	"suggests": {
+		"modmenu": ">=${modmenu}"
+	}
+}
