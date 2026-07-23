@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.ArgumentBuilderLiteral;
 import com.mojang.brigadier.builder.ArgumentBuilderRequired;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.option.GameSettings;
 import net.minecraft.client.option.OptionBoolean;
 import net.minecraft.core.item.ItemStack;
 import net.minecraft.core.net.command.CommandManager;
@@ -29,13 +30,21 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 	public static OptionBoolean optionReacharound = new OptionBoolean("option.workerstweaks.reacharound", true);
 
 	public static Hitpanel currentTargetedPanel = null;
+	private static TilePos lastPlacedTilePos = null;
 
 	@Override
 	public void onInitialize() {
 		LOGGER.info("WorkersTweaks initialized on branch approach-panels.");
 
-		// Register Brigadier client commands for /wt and /helpwt ONLY
 		CommandManager.registerCommand(dispatcher -> {
+			ArgumentBuilderLiteral<CommandSource> resetCmd = ArgumentBuilderLiteral.<CommandSource>literal("reset")
+				.executes(ctx -> {
+					HitpanelManager.resetDefaults();
+					optionReacharound.value = true;
+					ctx.getSource().sendMessage("§e[WorkersTweaks] §aAll configuration parameters reset to default values.");
+					return 1;
+				});
+
 			ArgumentBuilderLiteral<CommandSource> debugCmd = ArgumentBuilderLiteral.<CommandSource>literal("debug")
 				.executes(ctx -> {
 					HitpanelManager.debugMode = !HitpanelManager.debugMode;
@@ -103,6 +112,7 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 					printHelp(ctx.getSource());
 					return 1;
 				})
+				.then(resetCmd)
 				.then(debugCmd)
 				.then(radiusCmd)
 				.then(pitchCmd)
@@ -112,7 +122,6 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 
 			dispatcher.register(wt);
 
-			// Register alias /helpwt
 			dispatcher.register(ArgumentBuilderLiteral.<CommandSource>literal("helpwt").executes(ctx -> {
 				printHelp(ctx.getSource());
 				return 1;
@@ -123,10 +132,11 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 	private static void printHelp(CommandSource source) {
 		source.sendMessage("§e=== WorkersTweaks Configuration Commands ===");
 		source.sendMessage("§b/wt debug §7- Toggle 3D hitpanel rendering");
-		source.sendMessage("§b/wt radius [1-16] §7- View/Set scan radius (current: §a" + HitpanelManager.scanRadius + "§7)");
-		source.sendMessage("§b/wt pitch [0-90] §7- View/Set downward pitch threshold (current: §a" + HitpanelManager.pitchThreshold + "°§7)");
-		source.sendMessage("§b/wt overlap [0-90] §7- View/Set face overlap tolerance (current: §a" + HitpanelManager.overlapAngle + "°§7)");
+		source.sendMessage("§b/wt radius [1-16|reset] §7- View/Set scan radius (current: §a" + HitpanelManager.scanRadius + "§7)");
+		source.sendMessage("§b/wt pitch [0-90|reset] §7- View/Set downward pitch threshold (current: §a" + HitpanelManager.pitchThreshold + "°§7)");
+		source.sendMessage("§b/wt overlap [0-90|reset] §7- View/Set face overlap tolerance (current: §a" + HitpanelManager.overlapAngle + "°§7)");
 		source.sendMessage("§b/wt reacharound §7- Toggle reacharound feature");
+		source.sendMessage("§b/wt reset §7- Reset all settings to defaults");
 		source.sendMessage("§b/helpwt §7- Display this help menu");
 	}
 
@@ -169,6 +179,22 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 		} else {
 			currentTargetedPanel = null;
 		}
+
+		// CONTINUOUS AUTO-BRIDGING: When holding interact (right-click) over hitpanel while walking
+		if (currentTargetedPanel != null && GameSettings.KEY_INTERACT.isPressed()) {
+			float pitch = mc.thePlayer.xRot;
+			int tX = currentTargetedPanel.targetX;
+			int tY = currentTargetedPanel.targetY;
+			int tZ = currentTargetedPanel.targetZ;
+			if (currentTargetedPanel.side == net.minecraft.core.util.helper.Side.TOP && pitch >= HitpanelManager.pitchThreshold) {
+				tY = currentTargetedPanel.parentY - 1;
+			}
+
+			TilePos currentTile = new TilePos(tX, tY, tZ);
+			if (lastPlacedTilePos == null || !lastPlacedTilePos.equals(currentTile)) {
+				handleRightClick();
+			}
+		}
 	}
 
 	public static void handleRightClick() {
@@ -185,6 +211,8 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 			targetY = currentTargetedPanel.parentY - 1;
 			isDownward = true;
 		}
+
+		lastPlacedTilePos = new TilePos(targetX, targetY, targetZ);
 
 		// NATIVE BLOCK PLACEMENT: Call BTA native placeItemStackOnTile
 		ItemStack heldItem = mc.thePlayer.getHeldItem();
@@ -205,7 +233,7 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 			}
 		}
 
-		// Beautiful rainbow smooth-changing hue splash message on top of hotbar (rainbow = true)
+		// Native rainbow smooth-changing hue splash message on top of hotbar (rainbow = true)
 		if (isDownward) {
 			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("WorkersTweaks: Downward Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")", true);
 			LOGGER.info("DEBUG 2: Placed block for Downward Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")");
