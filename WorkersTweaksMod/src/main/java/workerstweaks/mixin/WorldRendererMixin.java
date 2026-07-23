@@ -1,0 +1,25 @@
+package workerstweaks.mixin;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.WorldRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import workerstweaks.reacharound.Hitpanel;
+import workerstweaks.reacharound.HitpanelRenderer;
+import workerstweaks.WorkersTweaksMod;
+
+@Mixin(value = WorldRenderer.class, remap = false)
+public class WorldRendererMixin {
+
+    @Shadow
+    private Minecraft mc;
+
+    @Inject(method = "renderWorld", at = @At("TAIL"))
+    private void onRenderWorldTail(float partialTicks, long l, CallbackInfo ci) {
+        Hitpanel targeted = WorkersTweaksMod.currentTargetedPanel;
+        HitpanelRenderer.renderPanels(mc, partialTicks, targeted);
+    }
+}
