@@ -10,6 +10,7 @@ import net.minecraft.client.option.OptionBoolean;
 import net.minecraft.core.item.ItemStack;
 import net.minecraft.core.net.command.CommandManager;
 import net.minecraft.core.net.command.CommandSource;
+import net.minecraft.core.util.phys.HitResult;
 import net.minecraft.core.world.pos.TilePos;
 import org.joml.Vector3d;
 import org.slf4j.Logger;
@@ -141,8 +142,10 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 		// 2. Scan and update active hitpanels around player
 		HitpanelManager.updatePanels(mc);
 
-		// 3. Perform raycast from camera against active hitpanels
-		if (optionReacharound.value) {
+		// 3. Perform raycast against hitpanels ONLY if player is facing/targeting air (not a solid tile)
+		boolean isTargetingSolidBlock = (mc.objectMouseOver instanceof HitResult.Tile);
+
+		if (optionReacharound.value && !isTargetingSolidBlock) {
 			Vector3d eyePos = new Vector3d(
 				mc.activeCamera.getX(1.0f),
 				mc.activeCamera.getY(1.0f),
