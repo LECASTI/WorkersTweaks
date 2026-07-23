@@ -7,8 +7,10 @@ import com.mojang.brigadier.builder.ArgumentBuilderRequired;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.option.OptionBoolean;
+import net.minecraft.core.item.ItemStack;
 import net.minecraft.core.net.command.CommandManager;
 import net.minecraft.core.net.command.CommandSource;
+import net.minecraft.core.world.pos.TilePos;
 import org.joml.Vector3d;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,9 +33,13 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 	public void onInitialize() {
 		LOGGER.info("WorkersTweaks initialized on branch approach-panels.");
 
-		// Register Brigadier client commands for /wt, /workerstweaks, and /helpwt
+		// Register Brigadier client commands for /wt and /helpwt ONLY
 		CommandManager.registerCommand(dispatcher -> {
 			ArgumentBuilderLiteral<CommandSource> wt = ArgumentBuilderLiteral.<CommandSource>literal("wt")
+				.executes(ctx -> {
+					printHelp(ctx.getSource());
+					return 1;
+				})
 				.then(ArgumentBuilderLiteral.<CommandSource>literal("debug")
 					.executes(ctx -> {
 						HitpanelManager.debugMode = !HitpanelManager.debugMode;
@@ -42,16 +48,24 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 					})
 				)
 				.then(ArgumentBuilderLiteral.<CommandSource>literal("radius")
+					.executes(ctx -> {
+						ctx.getSource().sendMessage("[WorkersTweaks] Current scan radius: " + HitpanelManager.scanRadius + " blocks");
+						return 1;
+					})
 					.then(ArgumentBuilderRequired.<CommandSource, Integer>argument("value", ArgumentTypeInteger.integer(1, 16))
 						.executes(ctx -> {
 							int val = ArgumentTypeInteger.getInteger(ctx, "value");
 							HitpanelManager.scanRadius = val;
-							ctx.getSource().sendMessage("[WorkersTweaks] Scan radius set to: " + val);
+							ctx.getSource().sendMessage("[WorkersTweaks] Scan radius set to: " + val + " blocks");
 							return 1;
 						})
 					)
 				)
 				.then(ArgumentBuilderLiteral.<CommandSource>literal("pitch")
+					.executes(ctx -> {
+						ctx.getSource().sendMessage("[WorkersTweaks] Current downward pitch threshold: " + HitpanelManager.pitchThreshold + "°");
+						return 1;
+					})
 					.then(ArgumentBuilderRequired.<CommandSource, Float>argument("angle", ArgumentTypeFloat.floatArg(0.0f, 90.0f))
 						.executes(ctx -> {
 							float val = ArgumentTypeFloat.getFloat(ctx, "angle");
@@ -62,11 +76,15 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 					)
 				)
 				.then(ArgumentBuilderLiteral.<CommandSource>literal("overlap")
+					.executes(ctx -> {
+						ctx.getSource().sendMessage("[WorkersTweaks] Current overlap tolerance: " + HitpanelManager.overlapAngle + "°");
+						return 1;
+					})
 					.then(ArgumentBuilderRequired.<CommandSource, Float>argument("angle", ArgumentTypeFloat.floatArg(0.0f, 90.0f))
 						.executes(ctx -> {
 							float val = ArgumentTypeFloat.getFloat(ctx, "angle");
 							HitpanelManager.overlapAngle = val;
-							ctx.getSource().sendMessage("[WorkersTweaks] Face overlap angle set to: " + val + "°");
+							ctx.getSource().sendMessage("[WorkersTweaks] Face overlap tolerance set to: " + val + "°");
 							return 1;
 						})
 					)
@@ -87,8 +105,7 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 
 			dispatcher.register(wt);
 
-			// Register aliases /workerstweaks and /helpwt
-			dispatcher.register(ArgumentBuilderLiteral.<CommandSource>literal("workerstweaks").redirect(dispatcher.register(wt)));
+			// Register alias /helpwt
 			dispatcher.register(ArgumentBuilderLiteral.<CommandSource>literal("helpwt").executes(ctx -> {
 				printHelp(ctx.getSource());
 				return 1;
@@ -97,12 +114,13 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 	}
 
 	private static void printHelp(CommandSource source) {
-		source.sendMessage("=== WorkersTweaks Debug Commands ===");
-		source.sendMessage("/wt debug - Toggle 3D hitpanel visualization");
-		source.sendMessage("/wt radius <1-16> - Set scan radius (current: " + HitpanelManager.scanRadius + ")");
-		source.sendMessage("/wt pitch <0-90> - Set downward pitch threshold (current: " + HitpanelManager.pitchThreshold + "°)");
-		source.sendMessage("/wt overlap <0-90> - Set sector overlap angle (current: " + HitpanelManager.overlapAngle + "°)");
-		source.sendMessage("/wt reacharound - Toggle reacharound feature");
+		source.sendMessage("§e=== WorkersTweaks Configuration Commands ===");
+		source.sendMessage("§b/wt debug §7- Toggle 3D hitpanel rendering");
+		source.sendMessage("§b/wt radius [1-16] §7- View/Set scan radius (current: §a" + HitpanelManager.scanRadius + "§7)");
+		source.sendMessage("§b/wt pitch [0-90] §7- View/Set downward pitch threshold (current: §a" + HitpanelManager.pitchThreshold + "°§7)");
+		source.sendMessage("§b/wt overlap [0-90] §7- View/Set face overlap tolerance (current: §a" + HitpanelManager.overlapAngle + "°§7)");
+		source.sendMessage("§b/wt reacharound §7- Toggle reacharound feature");
+		source.sendMessage("§b/helpwt §7- Display this help menu");
 	}
 
 	@Override
@@ -120,7 +138,7 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 		// 1. KILL BTA native easy bridge (force canBridge = false regardless of BTA settings)
 		mc.canBridge = false;
 
-		// 2. Scan and update active 16x4 hitpanels around player
+		// 2. Scan and update active hitpanels around player
 		HitpanelManager.updatePanels(mc);
 
 		// 3. Perform raycast from camera against active hitpanels
@@ -149,16 +167,41 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 		if (mc == null || mc.thePlayer == null || mc.hudIngame == null || currentTargetedPanel == null) return;
 
 		float pitch = mc.thePlayer.xRot;
+		int targetX = currentTargetedPanel.targetX;
+		int targetY = currentTargetedPanel.targetY;
+		int targetZ = currentTargetedPanel.targetZ;
 
-		if (pitch >= HitpanelManager.pitchThreshold) {
-			// Pitch >= pitchThreshold (e.g. 80 deg): Downward bridging
-			int downY = currentTargetedPanel.parentY - 1;
-			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("DEBUG 2: Downward Bridging (Pitch >= " + HitpanelManager.pitchThreshold + "°)", false);
-			LOGGER.info("DEBUG 2: Right-clicked panel for Downward Bridging at (" + currentTargetedPanel.targetX + ", " + downY + ", " + currentTargetedPanel.targetZ + ")");
+		boolean isDownward = false;
+		if (currentTargetedPanel.side == net.minecraft.core.util.helper.Side.TOP && pitch >= HitpanelManager.pitchThreshold) {
+			targetY = currentTargetedPanel.parentY - 1;
+			isDownward = true;
+		}
+
+		// NATIVE BLOCK PLACEMENT: Call BTA native placeItemStackOnTile
+		ItemStack heldItem = mc.thePlayer.getHeldItem();
+		if (heldItem != null && mc.playerController != null) {
+			TilePos targetPos = new TilePos(targetX, targetY, targetZ);
+			boolean success = mc.playerController.placeItemStackOnTile(
+				mc.thePlayer,
+				mc.currentWorld,
+				heldItem,
+				targetPos,
+				currentTargetedPanel.side,
+				0.5d,
+				0.5d
+			);
+
+			if (success) {
+				mc.thePlayer.swingItem();
+			}
+		}
+
+		if (isDownward) {
+			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("DEBUG 2: Downward Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")", false);
+			LOGGER.info("DEBUG 2: Placed block for Downward Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")");
 		} else {
-			// Pitch < pitchThreshold: Reacharound bridging
-			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("DEBUG 1: Reacharound Bridging", false);
-			LOGGER.info("DEBUG 1: Right-clicked panel for Reacharound Bridging at (" + currentTargetedPanel.targetX + ", " + currentTargetedPanel.targetY + ", " + currentTargetedPanel.targetZ + ")");
+			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("DEBUG 1: Reacharound Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")", false);
+			LOGGER.info("DEBUG 1: Placed block for Reacharound Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")");
 		}
 	}
 }
