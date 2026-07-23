@@ -5,7 +5,6 @@ import net.minecraft.core.entity.player.Player;
 import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.core.util.helper.Side;
 import net.minecraft.core.world.World;
-import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
 import java.util.ArrayList;
@@ -48,11 +47,15 @@ public class HitpanelManager {
     }
 
     private static void generatePanelsForBlock(World world, int x, int y, int z) {
+        // ------------------------------------------------------------------------
+        // 16x4 Side Reacharound Panels (Bottom edge of side face: Y to Y+0.25, jutting 0.25 OUT into air)
+        // ------------------------------------------------------------------------
+
         // North (-Z) face exposed to air
         if (world.isAirBlock(x, y, z - 1)) {
             activePanels.add(new Hitpanel(
                 Hitpanel.Type.REACHAROUND_16X4,
-                x, y, z - 0.05, x + 1.0, y + 0.25, z,
+                x, y, z - 0.25, x + 1.0, y + 0.25, z,
                 x, y, z, x, y, z - 1, Side.NORTH
             ));
         }
@@ -61,7 +64,7 @@ public class HitpanelManager {
         if (world.isAirBlock(x, y, z + 1)) {
             activePanels.add(new Hitpanel(
                 Hitpanel.Type.REACHAROUND_16X4,
-                x, y, z + 1.0, x + 1.0, y + 0.25, z + 1.05,
+                x, y, z + 1.0, x + 1.0, y + 0.25, z + 1.25,
                 x, y, z, x, y, z + 1, Side.SOUTH
             ));
         }
@@ -70,7 +73,7 @@ public class HitpanelManager {
         if (world.isAirBlock(x - 1, y, z)) {
             activePanels.add(new Hitpanel(
                 Hitpanel.Type.REACHAROUND_16X4,
-                x - 0.05, y, z, x, y + 0.25, z + 1.0,
+                x - 0.25, y, z, x, y + 0.25, z + 1.0,
                 x, y, z, x - 1, y, z, Side.WEST
             ));
         }
@@ -79,18 +82,20 @@ public class HitpanelManager {
         if (world.isAirBlock(x + 1, y, z)) {
             activePanels.add(new Hitpanel(
                 Hitpanel.Type.REACHAROUND_16X4,
-                x + 1.0, y, z, x + 1.05, y + 0.25, z + 1.0,
+                x + 1.0, y, z, x + 1.25, y + 0.25, z + 1.0,
                 x, y, z, x + 1, y, z, Side.EAST
             ));
         }
 
-        // Top (+Y) face exposed to air: check 4 edges
+        // ------------------------------------------------------------------------
+        // 16x2 Top Edge Downward Panels (Top edge of side face: Y+0.75 to Y+1.0, jutting 0.25 OUT into air)
+        // ------------------------------------------------------------------------
         if (world.isAirBlock(x, y + 1, z)) {
             // Top-North edge (adjacent to air at x, y, z-1)
             if (world.isAirBlock(x, y, z - 1)) {
                 activePanels.add(new Hitpanel(
                     Hitpanel.Type.DOWNWARD_16X2,
-                    x, y + 1.0, z, x + 1.0, y + 1.125, z + 0.25,
+                    x, y + 0.75, z - 0.25, x + 1.0, y + 1.0, z,
                     x, y, z, x, y - 1, z - 1, Side.TOP
                 ));
             }
@@ -98,7 +103,7 @@ public class HitpanelManager {
             if (world.isAirBlock(x, y, z + 1)) {
                 activePanels.add(new Hitpanel(
                     Hitpanel.Type.DOWNWARD_16X2,
-                    x, y + 1.0, z + 0.75, x + 1.0, y + 1.125, z + 1.0,
+                    x, y + 0.75, z + 1.0, x + 1.0, y + 1.0, z + 1.25,
                     x, y, z, x, y - 1, z + 1, Side.TOP
                 ));
             }
@@ -106,7 +111,7 @@ public class HitpanelManager {
             if (world.isAirBlock(x - 1, y, z)) {
                 activePanels.add(new Hitpanel(
                     Hitpanel.Type.DOWNWARD_16X2,
-                    x, y + 1.0, z, x + 0.25, y + 1.125, z + 1.0,
+                    x - 0.25, y + 0.75, z, x, y + 1.0, z + 1.0,
                     x, y, z, x - 1, y - 1, z, Side.TOP
                 ));
             }
@@ -114,7 +119,7 @@ public class HitpanelManager {
             if (world.isAirBlock(x + 1, y, z)) {
                 activePanels.add(new Hitpanel(
                     Hitpanel.Type.DOWNWARD_16X2,
-                    x + 0.75, y + 1.0, z, x + 1.0, y + 1.125, z + 1.0,
+                    x + 1.0, y + 0.75, z, x + 1.25, y + 1.0, z + 1.0,
                     x, y, z, x + 1, y - 1, z, Side.TOP
                 ));
             }

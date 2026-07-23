@@ -12,7 +12,9 @@ public class PlayerLocalMixin {
 
     @Inject(method = "sendChatMessage", at = @At("HEAD"), cancellable = true)
     private void onSendChatMessage(String message, CallbackInfo ci) {
+        PlayerLocal player = (PlayerLocal) (Object) this;
         if (ClientCommandHandler.handleClientCommand(message)) {
+            player.addToSendHistory(message);
             ci.cancel();
         }
     }

@@ -26,8 +26,8 @@ public class ClientCommandHandler {
         switch (subCommand) {
             case "debug":
                 HitpanelManager.debugMode = !HitpanelManager.debugMode;
-                mc.thePlayer.sendMessage("§e[WorkersTweaks] Hitpanel debug rendering: " + 
-                    (HitpanelManager.debugMode ? "§aENABLED" : "§cDISABLED"));
+                mc.thePlayer.sendMessage("[WorkersTweaks] Hitpanel debug rendering: " + 
+                    (HitpanelManager.debugMode ? "ENABLED" : "DISABLED"));
                 break;
 
             case "radius":
@@ -35,27 +35,27 @@ public class ClientCommandHandler {
                     try {
                         int r = Integer.parseInt(parts[2]);
                         HitpanelManager.scanRadius = Math.max(1, Math.min(16, r));
-                        mc.thePlayer.sendMessage("§e[WorkersTweaks] Scan radius set to: §a" + HitpanelManager.scanRadius);
+                        mc.thePlayer.sendMessage("[WorkersTweaks] Scan radius set to: " + HitpanelManager.scanRadius);
                     } catch (NumberFormatException e) {
-                        mc.thePlayer.sendMessage("§c[WorkersTweaks] Invalid radius integer: " + parts[2]);
+                        mc.thePlayer.sendMessage("[WorkersTweaks] Invalid radius integer: " + parts[2]);
                     }
                 } else {
-                    mc.thePlayer.sendMessage("§e[WorkersTweaks] Current scan radius: §a" + HitpanelManager.scanRadius);
+                    mc.thePlayer.sendMessage("[WorkersTweaks] Current scan radius: " + HitpanelManager.scanRadius);
                 }
                 break;
 
             case "reacharound":
                 WorkersTweaksMod.optionReacharound.value = !WorkersTweaksMod.optionReacharound.value;
-                mc.thePlayer.sendMessage("§e[WorkersTweaks] Reacharound feature: " + 
-                    (WorkersTweaksMod.optionReacharound.value ? "§aENABLED" : "§cDISABLED"));
+                mc.thePlayer.sendMessage("[WorkersTweaks] Reacharound feature: " + 
+                    (WorkersTweaksMod.optionReacharound.value ? "ENABLED" : "DISABLED"));
                 break;
 
             case "help":
             default:
-                mc.thePlayer.sendMessage("§b=== WorkersTweaks Client Debug Commands ===");
-                mc.thePlayer.sendMessage("§e/wt debug §7- Toggle 3D hitpanel visualization");
-                mc.thePlayer.sendMessage("§e/wt radius <1-16> §7- Set hitpanel scan radius");
-                mc.thePlayer.sendMessage("§e/wt reacharound §7- Toggle reacharound placement");
+                mc.thePlayer.sendMessage("=== WorkersTweaks Client Debug Commands ===");
+                mc.thePlayer.sendMessage("/wt debug - Toggle 3D hitpanel visualization");
+                mc.thePlayer.sendMessage("/wt radius <1-16> - Set hitpanel scan radius");
+                mc.thePlayer.sendMessage("/wt reacharound - Toggle reacharound feature");
                 break;
         }
 
