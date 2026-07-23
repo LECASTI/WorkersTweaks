@@ -17,8 +17,8 @@ public class WorldRendererMixin {
     @Shadow
     private Minecraft mc;
 
-    @Inject(method = "renderWorld", at = @At("TAIL"))
-    private void onRenderWorldTail(float partialTicks, long l, CallbackInfo ci) {
+    @Inject(method = "renderWorld", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/WorldRenderer;renderPrecipitation(F)V"))
+    private void onRenderWorldBeforePrecipitation(float partialTicks, long l, CallbackInfo ci) {
         Hitpanel targeted = WorkersTweaksMod.currentTargetedPanel;
         HitpanelRenderer.renderPanels(mc, partialTicks, targeted);
     }
