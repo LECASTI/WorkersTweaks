@@ -15,6 +15,7 @@ This document tracks upcoming Quality of Life (QoL) features and proposed enhanc
 - [x] **Dynamic Brigadier Commands**: Full `/wt debug`, `/wt pitch`, `/wt overlap`, `/wt radius`, `/wt reacharound`, and `/helpwt` commands with color formatting and parameter queries.
 
 ## OPTIONAL / LOW PRIORITY
+- [ ] **Custom Hitpanel Size Option**: Allow configuring hitpanel size (e.g. 16x8, 16x12, 16x16) dynamically via command/config.
 - [ ] **Overlap Simplification**: Toggleable feature to select and draw only the single closest panel when facing 3D corner overlap junctions with multiple candidate panels.
 
 ## 1. Advanced Control Configuration Panel
