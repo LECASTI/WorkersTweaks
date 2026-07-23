@@ -6,7 +6,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import workerstweaks.WorkersTweaksMod;
-import workerstweaks.command.ClientCommandHandler;
 
 @Mixin(value = Minecraft.class, remap = false)
 public class MinecraftMixin {
@@ -24,13 +23,6 @@ public class MinecraftMixin {
 
         if (button == 1) { // Right click
             WorkersTweaksMod.handleRightClick();
-        }
-    }
-
-    @Inject(method = "sendChatMessage", at = @At("HEAD"), cancellable = true)
-    private void onSendChatMessage(String message, CallbackInfo ci) {
-        if (ClientCommandHandler.handleClientCommand(message)) {
-            ci.cancel();
         }
     }
 }

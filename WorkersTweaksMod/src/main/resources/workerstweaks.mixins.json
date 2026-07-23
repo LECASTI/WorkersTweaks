@@ -10,6 +10,7 @@
     "OptionsPagesMixin",
     "MinecraftMixin",
     "WorldRendererMixin",
-    "HudIngameMixin"
+    "HudIngameMixin",
+    "PlayerLocalMixin"
   ]
 }
