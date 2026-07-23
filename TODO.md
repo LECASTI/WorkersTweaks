@@ -3,17 +3,15 @@
 This document tracks upcoming Quality of Life (QoL) features and proposed enhancements for WorkersTweaks.
 
 ## HIGH PRIORITY: Custom Hitplane Reacharound Engine & Native Easy Bridge Overhaul
-- [ ] **Disable Native BTA Easy Bridge**: Block and hide BTA's native Easy Bridge toggle and outline settings to prevent precedence/interfering logic.
-- [ ] **Custom Face Perpendicular Hitplanes**:
-  - Add 4 perpendicular planes for every block face oriented towards the player camera.
-  - Dimensions: 16 relative pixels wide (1 block) x 4 relative pixels tall (0.25 block).
-- [ ] **Downward Bridging Hitzone**:
-  - If the block face faces upwards, add an additional 2 relative pixels tall (0.125 block) click zone for forward-downward bridging (places 1 layer below).
-- [ ] **Visual Hitplane & Outline Rendering**:
-  - Render reacharound 16x4px clickzone with semi-transparent cyan fill (0.7 opacity).
-  - Render downward 16x2px clickzone with semi-transparent magenta/yellow fill (0.7 opacity).
-  - Dynamically calculate and render precise selection outline box at target placement position.
-- [ ] **Continuous Placement Triggering**: Keep placing blocks continuously while right-click mouse button is held down.
+- [ ] **Programmatically Kill BTA Native Easy Bridge Outline**: Inject via Mixin to suppress/cancel BTA's native `drawTileSelectionBox` outline rendering regardless of `EASY_BRIDGE_OUTLINE` setting.
+- [x] **Disable Native BTA Easy Bridge**: Block and force `mc.canBridge = false` to prevent BTA native bridge precedence.
+- [x] **3D Vector Overlap Hitplane Engine**:
+  - 16x4 relative pixels (1x0.25 blocks) flat 2D quads facing camera across all 6 cardinal direction junctions.
+  - Candidate blending for diagonal viewing angles (e.g. 40-45° pitch and 45° yaw).
+- [x] **Selection Box Outline Preview**:
+  - Render target block selection outline box at target position in-plane when hovering over any hitpanel.
+  - Push selection box outline down 1 layer below (`parentY - 1`) when hovering over top face at pitch ≥ 85°.
+- [x] **Dynamic Brigadier Commands**: Full `/wt debug`, `/wt pitch`, `/wt overlap`, `/wt radius`, `/wt reacharound`, and `/helpwt` commands with native Brigadier autocomplete.
 
 ## 1. Advanced Control Configuration Panel
 - [ ] **Combo Hotkey Support**: Allow binding combination keys (e.g. `Ctrl + Shift + Key`, `Alt + Key`).

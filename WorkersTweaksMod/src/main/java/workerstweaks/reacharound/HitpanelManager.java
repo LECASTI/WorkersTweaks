@@ -60,9 +60,6 @@ public class HitpanelManager {
         }
     }
 
-    /**
-     * 3D Vector Overlap Filter across all 6 cardinal junctions (Down-East, Down-West, Down-North, Down-South, Up-*, North-West, etc.)
-     */
     private static Set<Side> getCandidateFacingSides(Vector3d viewVec) {
         Set<Side> sides = new HashSet<>();
         double vx = viewVec.x();
@@ -83,7 +80,6 @@ public class HitpanelManager {
         if (vz < -threshold) sides.add(Side.SOUTH);   // Looking North -> South block face
         if (vz > threshold)  sides.add(Side.NORTH);   // Looking South -> North block face
 
-        // Fallback if view vector is somehow degenerate
         if (sides.isEmpty()) {
             sides.add(Side.TOP);
         }
@@ -94,78 +90,99 @@ public class HitpanelManager {
     private static void generatePanelsForBlock(World world, int x, int y, int z, Set<Side> candidateSides) {
         double eps = 0.01;
 
+        // ------------------------------------------------------------------------
+        // Side Faces (Target level targetY is ALWAYS parentY = y for horizontal reacharound)
+        // ------------------------------------------------------------------------
+
         if (candidateSides.contains(Side.NORTH) && world.isAirBlock(x, y, z - 1)) {
+            // Top edge
             if (world.isAirBlock(x, y + 1, z - 1)) {
-                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y + 1.0, z - eps, x + 1.0, y + 1.25, z + eps, x, y, z, x, y + 1, z - 1, Side.NORTH));
+                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y + 1.0, z - eps, x + 1.0, y + 1.25, z + eps, x, y, z, x, y, z - 1, Side.NORTH));
             }
+            // Bottom edge
             if (world.isAirBlock(x, y - 1, z - 1)) {
-                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y - 0.25, z - eps, x + 1.0, y, z + eps, x, y, z, x, y - 1, z - 1, Side.NORTH));
+                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y - 0.25, z - eps, x + 1.0, y, z + eps, x, y, z, x, y, z - 1, Side.NORTH));
             }
+            // Left edge
             if (world.isAirBlock(x - 1, y, z - 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - 0.25, y, z - eps, x, y + 1.0, z + eps, x, y, z, x - 1, y, z - 1, Side.NORTH));
             }
+            // Right edge
             if (world.isAirBlock(x + 1, y, z - 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0, y, z - eps, x + 1.25, y + 1.0, z + eps, x, y, z, x + 1, y, z - 1, Side.NORTH));
             }
         }
 
         if (candidateSides.contains(Side.SOUTH) && world.isAirBlock(x, y, z + 1)) {
+            // Top edge
             if (world.isAirBlock(x, y + 1, z + 1)) {
-                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y + 1.0, z + 1.0 - eps, x + 1.0, y + 1.25, z + 1.0 + eps, x, y, z, x, y + 1, z + 1, Side.SOUTH));
+                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y + 1.0, z + 1.0 - eps, x + 1.0, y + 1.25, z + 1.0 + eps, x, y, z, x, y, z + 1, Side.SOUTH));
             }
+            // Bottom edge
             if (world.isAirBlock(x, y - 1, z + 1)) {
-                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y - 0.25, z + 1.0 - eps, x + 1.0, y, z + 1.0 + eps, x, y, z, x, y - 1, z + 1, Side.SOUTH));
+                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y - 0.25, z + 1.0 - eps, x + 1.0, y, z + 1.0 + eps, x, y, z, x, y, z + 1, Side.SOUTH));
             }
+            // Left edge
             if (world.isAirBlock(x - 1, y, z + 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - 0.25, y, z + 1.0 - eps, x, y + 1.0, z + 1.0 + eps, x, y, z, x - 1, y, z + 1, Side.SOUTH));
             }
+            // Right edge
             if (world.isAirBlock(x + 1, y, z + 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0, y, z + 1.0 - eps, x + 1.25, y + 1.0, z + 1.0 + eps, x, y, z, x + 1, y, z + 1, Side.SOUTH));
             }
         }
 
         if (candidateSides.contains(Side.WEST) && world.isAirBlock(x - 1, y, z)) {
+            // Top edge
             if (world.isAirBlock(x - 1, y + 1, z)) {
-                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - eps, y + 1.0, z, x + eps, y + 1.25, z + 1.0, x, y, z, x - 1, y + 1, z, Side.WEST));
+                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - eps, y + 1.0, z, x + eps, y + 1.25, z + 1.0, x, y, z, x - 1, y, z, Side.WEST));
             }
+            // Bottom edge
             if (world.isAirBlock(x - 1, y - 1, z)) {
-                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - eps, y - 0.25, z, x + eps, y, z + 1.0, x, y, z, x - 1, y - 1, z, Side.WEST));
+                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - eps, y - 0.25, z, x + eps, y, z + 1.0, x, y, z, x - 1, y, z, Side.WEST));
             }
+            // Left edge
             if (world.isAirBlock(x - 1, y, z - 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - eps, y, z - 0.25, x + eps, y + 1.0, z, x, y, z, x - 1, y, z - 1, Side.WEST));
             }
+            // Right edge
             if (world.isAirBlock(x - 1, y, z + 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - eps, y, z + 1.0, x + eps, y + 1.0, z + 1.25, x, y, z, x - 1, y, z + 1, Side.WEST));
             }
         }
 
         if (candidateSides.contains(Side.EAST) && world.isAirBlock(x + 1, y, z)) {
+            // Top edge
             if (world.isAirBlock(x + 1, y + 1, z)) {
-                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0 - eps, y + 1.0, z, x + 1.0 + eps, y + 1.25, z + 1.0, x, y, z, x + 1, y + 1, z, Side.EAST));
+                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0 - eps, y + 1.0, z, x + 1.0 + eps, y + 1.25, z + 1.0, x, y, z, x + 1, y, z, Side.EAST));
             }
+            // Bottom edge
             if (world.isAirBlock(x + 1, y - 1, z)) {
-                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0 - eps, y - 0.25, z, x + 1.0 + eps, y, z + 1.0, x, y, z, x + 1, y - 1, z, Side.EAST));
+                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0 - eps, y - 0.25, z, x + 1.0 + eps, y, z + 1.0, x, y, z, x + 1, y, z, Side.EAST));
             }
+            // Left edge
             if (world.isAirBlock(x + 1, y, z - 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0 - eps, y, z - 0.25, x + 1.0 + eps, y + 1.0, z, x, y, z, x + 1, y, z - 1, Side.EAST));
             }
+            // Right edge
             if (world.isAirBlock(x + 1, y, z + 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0 - eps, y, z + 1.0, x + 1.0 + eps, y + 1.0, z + 1.25, x, y, z, x + 1, y, z + 1, Side.EAST));
             }
         }
 
+        // Top Face (+Y)
         if (candidateSides.contains(Side.TOP) && world.isAirBlock(x, y + 1, z)) {
             if (world.isAirBlock(x, y, z - 1)) {
-                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y + 1.0 - eps, z - 0.25, x + 1.0, y + 1.0 + eps, z, x, y, z, x, y + 1, z - 1, Side.TOP));
+                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y + 1.0 - eps, z - 0.25, x + 1.0, y + 1.0 + eps, z, x, y, z, x, y, z - 1, Side.TOP));
             }
             if (world.isAirBlock(x, y, z + 1)) {
-                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y + 1.0 - eps, z + 1.0, x + 1.0, y + 1.0 + eps, z + 1.25, x, y, z, x, y + 1, z + 1, Side.TOP));
+                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y + 1.0 - eps, z + 1.0, x + 1.0, y + 1.0 + eps, z + 1.25, x, y, z, x, y, z + 1, Side.TOP));
             }
             if (world.isAirBlock(x - 1, y, z)) {
-                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - 0.25, y + 1.0 - eps, z, x, y + 1.0 + eps, z + 1.0, x, y, z, x - 1, y + 1, z, Side.TOP));
+                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - 0.25, y + 1.0 - eps, z, x, y + 1.0 + eps, z + 1.0, x, y, z, x - 1, y, z, Side.TOP));
             }
             if (world.isAirBlock(x + 1, y, z)) {
-                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0, y + 1.0 - eps, z, x + 1.25, y + 1.0 + eps, z + 1.0, x, y, z, x + 1, y + 1, z, Side.TOP));
+                activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0, y + 1.0 - eps, z, x + 1.25, y + 1.0 + eps, z + 1.0, x, y, z, x + 1, y, z, Side.TOP));
             }
         }
     }
