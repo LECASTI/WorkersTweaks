@@ -2,6 +2,9 @@
 
 This document tracks upcoming Quality of Life (QoL) features and proposed enhancements for WorkersTweaks.
 
+## HIGH PRIORITY: Server Compatibility
+- [ ] **Server Testing**: Verify all features work correctly in multiplayer. If BTA server code blocks reacharound block placement (e.g. anti-cheat, server-side validation), auto-detect connection type and disable reacharound gracefully when connected to a remote server (`mc.isSingleplayer()` or `mc.getNetHandler()` check).
+
 ## HIGH PRIORITY: Custom Hitplane Reacharound Engine & Native Easy Bridge Overhaul
 - [ ] **Programmatically Kill BTA Native Easy Bridge Outline**: Inject via Mixin to suppress/cancel BTA's native `drawTileSelectionBox` outline rendering regardless of `EASY_BRIDGE_OUTLINE` setting.
 - [x] **Disable Native BTA Easy Bridge**: Block and force `mc.canBridge = false` to prevent BTA native bridge precedence.
