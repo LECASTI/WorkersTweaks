@@ -15,7 +15,7 @@ import java.util.Set;
 
 public class HitpanelManager {
 
-    public static boolean debugMode = true;
+    public static boolean debugMode = false;
     public static int scanRadius = 4;
     public static float pitchThreshold = 85.0f; // Lowered default pitch threshold to 85.0 deg
     public static float overlapAngle = 2.0f;    // Default 2 degrees overlap tolerance
@@ -27,7 +27,7 @@ public class HitpanelManager {
     }
 
     public static void resetDefaults() {
-        debugMode = true;
+        debugMode = false;
         scanRadius = 4;
         pitchThreshold = 85.0f;
         overlapAngle = 2.0f;
