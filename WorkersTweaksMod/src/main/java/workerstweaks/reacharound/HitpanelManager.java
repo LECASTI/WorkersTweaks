@@ -9,12 +9,17 @@ import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class HitpanelManager {
 
     public static boolean debugMode = true;
     public static int scanRadius = 4;
+    public static float pitchThreshold = 80.0f;
+    public static float overlapAngle = 40.0f;
+
     private static final List<Hitpanel> activePanels = new ArrayList<>();
 
     public static List<Hitpanel> getActivePanels() {
@@ -40,126 +45,125 @@ public class HitpanelManager {
             mc.activeCamera.getViewVector(1.0f).z()
         );
 
-        // Determine the single primary camera-facing direction (1 of 6 sectors)
-        Side primaryFacingSide = getPrimaryFacingSide(viewVec);
+        float pitch = player.xRot;
+
+        // Get candidate facing sides (allows overlap around 40-45 degrees)
+        Set<Side> candidateSides = getCandidateFacingSides(viewVec, pitch);
 
         // Scan blocks in radius
         for (int x = playerX - scanRadius; x <= playerX + scanRadius; x++) {
             for (int y = playerY - scanRadius; y <= playerY + scanRadius; y++) {
                 for (int z = playerZ - scanRadius; z <= playerZ + scanRadius; z++) {
                     if (!world.isAirBlock(x, y, z) && world.isBlockNormalCube(x, y, z)) {
-                        generatePanelsForBlock(world, x, y, z, primaryFacingSide);
+                        generatePanelsForBlock(world, x, y, z, candidateSides);
                     }
                 }
             }
         }
     }
 
-    private static Side getPrimaryFacingSide(Vector3d viewVec) {
+    private static Set<Side> getCandidateFacingSides(Vector3d viewVec, float pitch) {
+        Set<Side> sides = new HashSet<>();
         double vx = viewVec.x();
         double vy = viewVec.y();
         double vz = viewVec.z();
 
-        if (vy < -0.707) {
-            return Side.TOP; // Looking down at top faces
-        } else if (vy > 0.707) {
-            return Side.BOTTOM; // Looking up at bottom faces
-        } else if (Math.abs(vx) > Math.abs(vz)) {
-            return vx < 0 ? Side.EAST : Side.WEST;
+        // Horizontal direction
+        Side horizSide;
+        if (Math.abs(vx) > Math.abs(vz)) {
+            horizSide = vx < 0 ? Side.EAST : Side.WEST;
         } else {
-            return vz < 0 ? Side.SOUTH : Side.NORTH;
+            horizSide = vz < 0 ? Side.SOUTH : Side.NORTH;
         }
+
+        // Overlap zone around 40-50 degrees: include BOTH top face and horizontal face
+        if (pitch >= (overlapAngle - 10.0f) && pitch <= (overlapAngle + 15.0f)) {
+            sides.add(Side.TOP);
+            sides.add(horizSide);
+        } else if (vy < -0.707 || pitch > (overlapAngle + 15.0f)) {
+            sides.add(Side.TOP); // Looking down
+        } else if (vy > 0.707 || pitch < -45.0f) {
+            sides.add(Side.BOTTOM); // Looking up
+        } else {
+            sides.add(horizSide); // Horizontal
+        }
+
+        return sides;
     }
 
-    private static void generatePanelsForBlock(World world, int x, int y, int z, Side primarySide) {
+    private static void generatePanelsForBlock(World world, int x, int y, int z, Set<Side> candidateSides) {
         double eps = 0.01;
 
-        // ------------------------------------------------------------------------
-        // Only generate 16x4 cyan panels on the single primary camera-facing side
-        // ------------------------------------------------------------------------
-
-        if (primarySide == Side.NORTH && world.isAirBlock(x, y, z - 1)) {
-            // Top edge
+        if (candidateSides.contains(Side.NORTH) && world.isAirBlock(x, y, z - 1)) {
             if (world.isAirBlock(x, y + 1, z - 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y + 1.0, z - eps, x + 1.0, y + 1.25, z + eps, x, y, z, x, y + 1, z - 1, Side.NORTH));
             }
-            // Bottom edge
             if (world.isAirBlock(x, y - 1, z - 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y - 0.25, z - eps, x + 1.0, y, z + eps, x, y, z, x, y - 1, z - 1, Side.NORTH));
             }
-            // Left edge
             if (world.isAirBlock(x - 1, y, z - 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - 0.25, y, z - eps, x, y + 1.0, z + eps, x, y, z, x - 1, y, z - 1, Side.NORTH));
             }
-            // Right edge
             if (world.isAirBlock(x + 1, y, z - 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0, y, z - eps, x + 1.25, y + 1.0, z + eps, x, y, z, x + 1, y, z - 1, Side.NORTH));
             }
-        } else if (primarySide == Side.SOUTH && world.isAirBlock(x, y, z + 1)) {
-            // Top edge
+        }
+
+        if (candidateSides.contains(Side.SOUTH) && world.isAirBlock(x, y, z + 1)) {
             if (world.isAirBlock(x, y + 1, z + 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y + 1.0, z + 1.0 - eps, x + 1.0, y + 1.25, z + 1.0 + eps, x, y, z, x, y + 1, z + 1, Side.SOUTH));
             }
-            // Bottom edge
             if (world.isAirBlock(x, y - 1, z + 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y - 0.25, z + 1.0 - eps, x + 1.0, y, z + 1.0 + eps, x, y, z, x, y - 1, z + 1, Side.SOUTH));
             }
-            // Left edge
             if (world.isAirBlock(x - 1, y, z + 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - 0.25, y, z + 1.0 - eps, x, y + 1.0, z + 1.0 + eps, x, y, z, x - 1, y, z + 1, Side.SOUTH));
             }
-            // Right edge
             if (world.isAirBlock(x + 1, y, z + 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0, y, z + 1.0 - eps, x + 1.25, y + 1.0, z + 1.0 + eps, x, y, z, x + 1, y, z + 1, Side.SOUTH));
             }
-        } else if (primarySide == Side.WEST && world.isAirBlock(x - 1, y, z)) {
-            // Top edge
+        }
+
+        if (candidateSides.contains(Side.WEST) && world.isAirBlock(x - 1, y, z)) {
             if (world.isAirBlock(x - 1, y + 1, z)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - eps, y + 1.0, z, x + eps, y + 1.25, z + 1.0, x, y, z, x - 1, y + 1, z, Side.WEST));
             }
-            // Bottom edge
             if (world.isAirBlock(x - 1, y - 1, z)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - eps, y - 0.25, z, x + eps, y, z + 1.0, x, y, z, x - 1, y - 1, z, Side.WEST));
             }
-            // Left edge
             if (world.isAirBlock(x - 1, y, z - 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - eps, y, z - 0.25, x + eps, y + 1.0, z, x, y, z, x - 1, y, z - 1, Side.WEST));
             }
-            // Right edge
             if (world.isAirBlock(x - 1, y, z + 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - eps, y, z + 1.0, x + eps, y + 1.0, z + 1.25, x, y, z, x - 1, y, z + 1, Side.WEST));
             }
-        } else if (primarySide == Side.EAST && world.isAirBlock(x + 1, y, z)) {
-            // Top edge
+        }
+
+        if (candidateSides.contains(Side.EAST) && world.isAirBlock(x + 1, y, z)) {
             if (world.isAirBlock(x + 1, y + 1, z)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0 - eps, y + 1.0, z, x + 1.0 + eps, y + 1.25, z + 1.0, x, y, z, x + 1, y + 1, z, Side.EAST));
             }
-            // Bottom edge
             if (world.isAirBlock(x + 1, y - 1, z)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0 - eps, y - 0.25, z, x + 1.0 + eps, y, z + 1.0, x, y, z, x + 1, y - 1, z, Side.EAST));
             }
-            // Left edge
             if (world.isAirBlock(x + 1, y, z - 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0 - eps, y, z - 0.25, x + 1.0 + eps, y + 1.0, z, x, y, z, x + 1, y, z - 1, Side.EAST));
             }
-            // Right edge
             if (world.isAirBlock(x + 1, y, z + 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0 - eps, y, z + 1.0, x + 1.0 + eps, y + 1.0, z + 1.25, x, y, z, x + 1, y, z + 1, Side.EAST));
             }
-        } else if (primarySide == Side.TOP && world.isAirBlock(x, y + 1, z)) {
-            // Top-North edge
+        }
+
+        if (candidateSides.contains(Side.TOP) && world.isAirBlock(x, y + 1, z)) {
             if (world.isAirBlock(x, y, z - 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y + 1.0 - eps, z - 0.25, x + 1.0, y + 1.0 + eps, z, x, y, z, x, y + 1, z - 1, Side.TOP));
             }
-            // Top-South edge
             if (world.isAirBlock(x, y, z + 1)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x, y + 1.0 - eps, z + 1.0, x + 1.0, y + 1.0 + eps, z + 1.25, x, y, z, x, y + 1, z + 1, Side.TOP));
             }
-            // Top-West edge
             if (world.isAirBlock(x - 1, y, z)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x - 0.25, y + 1.0 - eps, z, x, y + 1.0 + eps, z + 1.0, x, y, z, x - 1, y + 1, z, Side.TOP));
             }
-            // Top-East edge
             if (world.isAirBlock(x + 1, y, z)) {
                 activePanels.add(new Hitpanel(Hitpanel.Type.REACHAROUND_16X4, x + 1.0, y + 1.0 - eps, z, x + 1.25, y + 1.0 + eps, z + 1.0, x, y, z, x + 1, y + 1, z, Side.TOP));
             }

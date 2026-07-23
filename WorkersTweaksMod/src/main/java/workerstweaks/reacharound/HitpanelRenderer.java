@@ -8,13 +8,36 @@ import net.minecraft.client.render.renderer.GLRenderer;
 import net.minecraft.client.render.renderer.Shaders;
 import net.minecraft.client.render.renderer.State;
 import net.minecraft.client.render.tessellator.TessellatorShader;
+import net.minecraft.core.util.helper.Side;
+import net.minecraft.core.world.pos.TilePos;
 
 import java.util.List;
 
 public class HitpanelRenderer {
 
     public static void renderPanels(Minecraft mc, float partialTicks, Hitpanel targetedPanel) {
-        if (!HitpanelManager.debugMode || mc == null || mc.activeCamera == null) {
+        if (mc == null || mc.activeCamera == null) {
+            return;
+        }
+
+        // 1. Draw target placement outline preview when hovering over a hitpanel
+        if (targetedPanel != null && mc.renderGlobal != null && mc.thePlayer != null) {
+            int targetX = targetedPanel.targetX;
+            int targetY = targetedPanel.targetY;
+            int targetZ = targetedPanel.targetZ;
+
+            float pitch = mc.thePlayer.xRot;
+            // Push outline down 1 layer below when hovering over top face at pitch >= 85 deg
+            if (targetedPanel.side == Side.TOP && pitch >= 85.0f) {
+                targetY = targetedPanel.parentY - 1;
+            }
+
+            TilePos previewPos = new TilePos(targetX, targetY, targetZ);
+            mc.renderGlobal.drawTileSelectionBox(mc.activeCamera, previewPos, partialTicks);
+        }
+
+        // 2. Draw 3D translucent hitpanels when debug mode is enabled
+        if (!HitpanelManager.debugMode) {
             return;
         }
 
@@ -39,16 +62,9 @@ public class HitpanelRenderer {
 
         for (Hitpanel panel : panels) {
             boolean isTargeted = (panel == targetedPanel);
-
-            if (panel.type == Hitpanel.Type.REACHAROUND_16X4) {
-                // Cyan for 16x4 reacharound panels (0.7 opacity or 0.95 if targeted)
-                float alpha = isTargeted ? 0.95f : 0.7f;
-                GLRenderer.setColor4f(0.0f, 1.0f, 1.0f, alpha);
-            } else {
-                // Magenta for 16x2 downward panels (0.7 opacity or 0.95 if targeted)
-                float alpha = isTargeted ? 0.95f : 0.7f;
-                GLRenderer.setColor4f(1.0f, 0.0f, 1.0f, alpha);
-            }
+            // Cyan 0.7 alpha or 0.95 alpha when targeted
+            float alpha = isTargeted ? 0.95f : 0.7f;
+            GLRenderer.setColor4f(0.0f, 1.0f, 1.0f, alpha);
 
             renderBoxQuads(t, panel.minX, panel.minY, panel.minZ, panel.maxX, panel.maxY, panel.maxZ);
         }

@@ -1,5 +1,6 @@
 package workerstweaks;
 
+import com.mojang.brigadier.arguments.ArgumentTypeFloat;
 import com.mojang.brigadier.arguments.ArgumentTypeInteger;
 import com.mojang.brigadier.builder.ArgumentBuilderLiteral;
 import com.mojang.brigadier.builder.ArgumentBuilderRequired;
@@ -30,7 +31,7 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 	public void onInitialize() {
 		LOGGER.info("WorkersTweaks initialized on branch approach-panels.");
 
-		// Register Brigadier client commands for /wt and /workerstweaks in BTA CommandManager
+		// Register Brigadier client commands for /wt, /workerstweaks, and /helpwt
 		CommandManager.registerCommand(dispatcher -> {
 			ArgumentBuilderLiteral<CommandSource> wt = ArgumentBuilderLiteral.<CommandSource>literal("wt")
 				.then(ArgumentBuilderLiteral.<CommandSource>literal("debug")
@@ -50,20 +51,58 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 						})
 					)
 				)
+				.then(ArgumentBuilderLiteral.<CommandSource>literal("pitch")
+					.then(ArgumentBuilderRequired.<CommandSource, Float>argument("angle", ArgumentTypeFloat.floatArg(0.0f, 90.0f))
+						.executes(ctx -> {
+							float val = ArgumentTypeFloat.getFloat(ctx, "angle");
+							HitpanelManager.pitchThreshold = val;
+							ctx.getSource().sendMessage("[WorkersTweaks] Downward pitch threshold set to: " + val + "°");
+							return 1;
+						})
+					)
+				)
+				.then(ArgumentBuilderLiteral.<CommandSource>literal("overlap")
+					.then(ArgumentBuilderRequired.<CommandSource, Float>argument("angle", ArgumentTypeFloat.floatArg(0.0f, 90.0f))
+						.executes(ctx -> {
+							float val = ArgumentTypeFloat.getFloat(ctx, "angle");
+							HitpanelManager.overlapAngle = val;
+							ctx.getSource().sendMessage("[WorkersTweaks] Face overlap angle set to: " + val + "°");
+							return 1;
+						})
+					)
+				)
 				.then(ArgumentBuilderLiteral.<CommandSource>literal("reacharound")
 					.executes(ctx -> {
 						optionReacharound.value = !optionReacharound.value;
 						ctx.getSource().sendMessage("[WorkersTweaks] Reacharound feature: " + (optionReacharound.value ? "ENABLED" : "DISABLED"));
 						return 1;
 					})
+				)
+				.then(ArgumentBuilderLiteral.<CommandSource>literal("help")
+					.executes(ctx -> {
+						printHelp(ctx.getSource());
+						return 1;
+					})
 				);
 
 			dispatcher.register(wt);
 
-			ArgumentBuilderLiteral<CommandSource> workerstweaks = ArgumentBuilderLiteral.<CommandSource>literal("workerstweaks")
-				.redirect(dispatcher.register(wt));
-			dispatcher.register(workerstweaks);
+			// Register aliases /workerstweaks and /helpwt
+			dispatcher.register(ArgumentBuilderLiteral.<CommandSource>literal("workerstweaks").redirect(dispatcher.register(wt)));
+			dispatcher.register(ArgumentBuilderLiteral.<CommandSource>literal("helpwt").executes(ctx -> {
+				printHelp(ctx.getSource());
+				return 1;
+			}));
 		});
+	}
+
+	private static void printHelp(CommandSource source) {
+		source.sendMessage("=== WorkersTweaks Debug Commands ===");
+		source.sendMessage("/wt debug - Toggle 3D hitpanel visualization");
+		source.sendMessage("/wt radius <1-16> - Set scan radius (current: " + HitpanelManager.scanRadius + ")");
+		source.sendMessage("/wt pitch <0-90> - Set downward pitch threshold (current: " + HitpanelManager.pitchThreshold + "°)");
+		source.sendMessage("/wt overlap <0-90> - Set sector overlap angle (current: " + HitpanelManager.overlapAngle + "°)");
+		source.sendMessage("/wt reacharound - Toggle reacharound feature");
 	}
 
 	@Override
@@ -111,13 +150,13 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 
 		float pitch = mc.thePlayer.xRot;
 
-		if (pitch >= 80.0f) {
-			// Pitch >= 80 deg (looking down): Downward bridging
+		if (pitch >= HitpanelManager.pitchThreshold) {
+			// Pitch >= pitchThreshold (e.g. 80 deg): Downward bridging
 			int downY = currentTargetedPanel.parentY - 1;
-			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("DEBUG 2: Downward Bridging (Pitch >= 80°)", false);
+			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("DEBUG 2: Downward Bridging (Pitch >= " + HitpanelManager.pitchThreshold + "°)", false);
 			LOGGER.info("DEBUG 2: Right-clicked panel for Downward Bridging at (" + currentTargetedPanel.targetX + ", " + downY + ", " + currentTargetedPanel.targetZ + ")");
 		} else {
-			// Pitch < 80 deg: Reacharound bridging
+			// Pitch < pitchThreshold: Reacharound bridging
 			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("DEBUG 1: Reacharound Bridging", false);
 			LOGGER.info("DEBUG 1: Right-clicked panel for Reacharound Bridging at (" + currentTargetedPanel.targetX + ", " + currentTargetedPanel.targetY + ", " + currentTargetedPanel.targetZ + ")");
 		}
