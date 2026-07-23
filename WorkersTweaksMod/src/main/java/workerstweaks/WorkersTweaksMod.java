@@ -1,9 +1,13 @@
 package workerstweaks;
 
+import com.mojang.brigadier.arguments.ArgumentTypeInteger;
+import com.mojang.brigadier.builder.ArgumentBuilderLiteral;
+import com.mojang.brigadier.builder.ArgumentBuilderRequired;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.option.OptionBoolean;
-import net.minecraft.core.util.phys.HitResult;
+import net.minecraft.core.net.command.CommandManager;
+import net.minecraft.core.net.command.CommandSource;
 import org.joml.Vector3d;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +29,41 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 	@Override
 	public void onInitialize() {
 		LOGGER.info("WorkersTweaks initialized on branch approach-panels.");
+
+		// Register Brigadier client commands for /wt and /workerstweaks in BTA CommandManager
+		CommandManager.registerCommand(dispatcher -> {
+			ArgumentBuilderLiteral<CommandSource> wt = ArgumentBuilderLiteral.<CommandSource>literal("wt")
+				.then(ArgumentBuilderLiteral.<CommandSource>literal("debug")
+					.executes(ctx -> {
+						HitpanelManager.debugMode = !HitpanelManager.debugMode;
+						ctx.getSource().sendMessage("[WorkersTweaks] Hitpanel debug rendering: " + (HitpanelManager.debugMode ? "ENABLED" : "DISABLED"));
+						return 1;
+					})
+				)
+				.then(ArgumentBuilderLiteral.<CommandSource>literal("radius")
+					.then(ArgumentBuilderRequired.<CommandSource, Integer>argument("value", ArgumentTypeInteger.integer(1, 16))
+						.executes(ctx -> {
+							int val = ArgumentTypeInteger.getInteger(ctx, "value");
+							HitpanelManager.scanRadius = val;
+							ctx.getSource().sendMessage("[WorkersTweaks] Scan radius set to: " + val);
+							return 1;
+						})
+					)
+				)
+				.then(ArgumentBuilderLiteral.<CommandSource>literal("reacharound")
+					.executes(ctx -> {
+						optionReacharound.value = !optionReacharound.value;
+						ctx.getSource().sendMessage("[WorkersTweaks] Reacharound feature: " + (optionReacharound.value ? "ENABLED" : "DISABLED"));
+						return 1;
+					})
+				);
+
+			dispatcher.register(wt);
+
+			ArgumentBuilderLiteral<CommandSource> workerstweaks = ArgumentBuilderLiteral.<CommandSource>literal("workerstweaks")
+				.redirect(dispatcher.register(wt));
+			dispatcher.register(workerstweaks);
+		});
 	}
 
 	@Override
