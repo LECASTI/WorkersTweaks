@@ -44,48 +44,48 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 				.then(ArgumentBuilderLiteral.<CommandSource>literal("debug")
 					.executes(ctx -> {
 						HitpanelManager.debugMode = !HitpanelManager.debugMode;
-						ctx.getSource().sendMessage("[WorkersTweaks] Hitpanel debug rendering: " + (HitpanelManager.debugMode ? "ENABLED" : "DISABLED"));
+						ctx.getSource().sendMessage("§e[WorkersTweaks] §7Hitpanel debug rendering: " + (HitpanelManager.debugMode ? "§aENABLED" : "§cDISABLED"));
 						return 1;
 					})
 				)
 				.then(ArgumentBuilderLiteral.<CommandSource>literal("radius")
 					.executes(ctx -> {
-						ctx.getSource().sendMessage("[WorkersTweaks] Current scan radius: " + HitpanelManager.scanRadius + " blocks");
+						ctx.getSource().sendMessage("§e[WorkersTweaks] §7Current scan radius: §a" + HitpanelManager.scanRadius + " blocks");
 						return 1;
 					})
 					.then(ArgumentBuilderRequired.<CommandSource, Integer>argument("value", ArgumentTypeInteger.integer(1, 16))
 						.executes(ctx -> {
 							int val = ArgumentTypeInteger.getInteger(ctx, "value");
 							HitpanelManager.scanRadius = val;
-							ctx.getSource().sendMessage("[WorkersTweaks] Scan radius set to: " + val + " blocks");
+							ctx.getSource().sendMessage("§e[WorkersTweaks] §7Scan radius set to: §a" + val + " blocks");
 							return 1;
 						})
 					)
 				)
 				.then(ArgumentBuilderLiteral.<CommandSource>literal("pitch")
 					.executes(ctx -> {
-						ctx.getSource().sendMessage("[WorkersTweaks] Current downward pitch threshold: " + HitpanelManager.pitchThreshold + "°");
+						ctx.getSource().sendMessage("§e[WorkersTweaks] §7Current downward pitch threshold: §a" + HitpanelManager.pitchThreshold + "°");
 						return 1;
 					})
 					.then(ArgumentBuilderRequired.<CommandSource, Float>argument("angle", ArgumentTypeFloat.floatArg(0.0f, 90.0f))
 						.executes(ctx -> {
 							float val = ArgumentTypeFloat.getFloat(ctx, "angle");
 							HitpanelManager.pitchThreshold = val;
-							ctx.getSource().sendMessage("[WorkersTweaks] Downward pitch threshold set to: " + val + "°");
+							ctx.getSource().sendMessage("§e[WorkersTweaks] §7Downward pitch threshold set to: §a" + val + "°");
 							return 1;
 						})
 					)
 				)
 				.then(ArgumentBuilderLiteral.<CommandSource>literal("overlap")
 					.executes(ctx -> {
-						ctx.getSource().sendMessage("[WorkersTweaks] Current overlap tolerance: " + HitpanelManager.overlapAngle + "°");
+						ctx.getSource().sendMessage("§e[WorkersTweaks] §7Current overlap tolerance: §a" + HitpanelManager.overlapAngle + "°");
 						return 1;
 					})
 					.then(ArgumentBuilderRequired.<CommandSource, Float>argument("angle", ArgumentTypeFloat.floatArg(0.0f, 90.0f))
 						.executes(ctx -> {
 							float val = ArgumentTypeFloat.getFloat(ctx, "angle");
 							HitpanelManager.overlapAngle = val;
-							ctx.getSource().sendMessage("[WorkersTweaks] Face overlap tolerance set to: " + val + "°");
+							ctx.getSource().sendMessage("§e[WorkersTweaks] §7Face overlap tolerance set to: §a" + val + "°");
 							return 1;
 						})
 					)
@@ -93,7 +93,7 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 				.then(ArgumentBuilderLiteral.<CommandSource>literal("reacharound")
 					.executes(ctx -> {
 						optionReacharound.value = !optionReacharound.value;
-						ctx.getSource().sendMessage("[WorkersTweaks] Reacharound feature: " + (optionReacharound.value ? "ENABLED" : "DISABLED"));
+						ctx.getSource().sendMessage("§e[WorkersTweaks] §7Reacharound feature: " + (optionReacharound.value ? "§aENABLED" : "§cDISABLED"));
 						return 1;
 					})
 				)
@@ -199,11 +199,12 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 			}
 		}
 
+		// Black splash text (§0) for overlay debug messages
 		if (isDownward) {
-			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("DEBUG 2: Downward Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")", false);
+			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("§0DEBUG 2: Downward Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")", false);
 			LOGGER.info("DEBUG 2: Placed block for Downward Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")");
 		} else {
-			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("DEBUG 1: Reacharound Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")", false);
+			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("§0DEBUG 1: Reacharound Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")", false);
 			LOGGER.info("DEBUG 1: Placed block for Reacharound Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")");
 		}
 	}
