@@ -1,14 +1,12 @@
 package workerstweaks.reacharound;
 
 import net.minecraft.core.util.helper.Side;
-import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
 public class Hitpanel {
 
     public enum Type {
-        REACHAROUND_16X4,
-        DOWNWARD_16X2
+        REACHAROUND_16X4
     }
 
     public final Type type;

@@ -81,7 +81,7 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 		// 1. KILL BTA native easy bridge (force canBridge = false regardless of BTA settings)
 		mc.canBridge = false;
 
-		// 2. Scan and update active 16x4 and 16x2 hitpanels around player
+		// 2. Scan and update active 16x4 hitpanels around player
 		HitpanelManager.updatePanels(mc);
 
 		// 3. Perform raycast from camera against active hitpanels
@@ -107,14 +107,19 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 
 	public static void handleRightClick() {
 		Minecraft mc = Minecraft.getMinecraft();
-		if (mc == null || mc.hudIngame == null || currentTargetedPanel == null) return;
+		if (mc == null || mc.thePlayer == null || mc.hudIngame == null || currentTargetedPanel == null) return;
 
-		if (currentTargetedPanel.type == Hitpanel.Type.REACHAROUND_16X4) {
-			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("DEBUG 1: Hit 16x4 Reacharound Panel", false);
-			LOGGER.info("DEBUG 1: Right-clicked 16x4 Reacharound Panel at (" + currentTargetedPanel.targetX + ", " + currentTargetedPanel.targetY + ", " + currentTargetedPanel.targetZ + ")");
-		} else if (currentTargetedPanel.type == Hitpanel.Type.DOWNWARD_16X2) {
-			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("DEBUG 2: Hit 16x2 Downward Panel", false);
-			LOGGER.info("DEBUG 2: Right-clicked 16x2 Downward Panel at (" + currentTargetedPanel.targetX + ", " + currentTargetedPanel.targetY + ", " + currentTargetedPanel.targetZ + ")");
+		float pitch = mc.thePlayer.xRot;
+
+		if (pitch >= 80.0f) {
+			// Pitch >= 80 deg (looking down): Downward bridging
+			int downY = currentTargetedPanel.parentY - 1;
+			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("DEBUG 2: Downward Bridging (Pitch >= 80°)", false);
+			LOGGER.info("DEBUG 2: Right-clicked panel for Downward Bridging at (" + currentTargetedPanel.targetX + ", " + downY + ", " + currentTargetedPanel.targetZ + ")");
+		} else {
+			// Pitch < 80 deg: Reacharound bridging
+			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("DEBUG 1: Reacharound Bridging", false);
+			LOGGER.info("DEBUG 1: Right-clicked panel for Reacharound Bridging at (" + currentTargetedPanel.targetX + ", " + currentTargetedPanel.targetY + ", " + currentTargetedPanel.targetZ + ")");
 		}
 	}
 }
