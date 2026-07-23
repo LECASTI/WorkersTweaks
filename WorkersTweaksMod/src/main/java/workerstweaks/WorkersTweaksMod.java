@@ -205,12 +205,12 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 			}
 		}
 
-		// Black splash text (§0) for overlay debug messages
+		// Beautiful rainbow smooth-changing hue splash message on top of hotbar (rainbow = true)
 		if (isDownward) {
-			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("§0DEBUG 2: Downward Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")", false);
+			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("WorkersTweaks: Downward Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")", true);
 			LOGGER.info("DEBUG 2: Placed block for Downward Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")");
 		} else {
-			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("§0DEBUG 1: Reacharound Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")", false);
+			((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("WorkersTweaks: Reacharound Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")", true);
 			LOGGER.info("DEBUG 1: Placed block for Reacharound Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")");
 		}
 	}
