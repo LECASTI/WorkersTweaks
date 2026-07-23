@@ -7,12 +7,12 @@ This document tracks upcoming Quality of Life (QoL) features and proposed enhanc
 - [x] **Disable Native BTA Easy Bridge**: Block and force `mc.canBridge = false` to prevent BTA native bridge precedence.
 - [x] **3D Vector Overlap Hitplane Engine**:
   - 16x8 relative pixels (1x0.5 blocks) flat 2D quads facing camera across all 6 cardinal direction junctions.
-  - Candidate blending for diagonal viewing angles (e.g. 4° overlap tolerance).
+  - Candidate blending for diagonal viewing angles (e.g. 2° overlap tolerance).
 - [x] **Selection Box Outline Preview & Native Block Placement**:
   - Render target block selection outline box at target position in-plane when hovering over any hitpanel.
   - Call native `placeItemStackOnTile` and `swingItem()` when right-clicking hitpanels.
-  - Push selection box outline down 1 layer below (`parentY - 1`) when hovering over top face at pitch ≥ 80°.
-- [x] **Dynamic Brigadier Commands**: Full `/wt debug`, `/wt pitch`, `/wt overlap`, `/wt radius`, `/wt reacharound`, and `/helpwt` commands with color formatting and parameter queries.
+  - Push selection box outline down 1 layer below (`parentY - 1`) when hovering over top face at pitch ≥ 85°.
+- [x] **Dynamic Brigadier Commands**: Full `/wt debug`, `/wt pitch`, `/wt overlap`, `/wt radius`, `/wt reacharound`, `/wt reset`, and `/helpwt` commands with color formatting and parameter queries.
 
 ## OPTIONAL / LOW PRIORITY
 - [ ] **Custom Hitpanel Size Option**: Allow configuring hitpanel size (e.g. 16x8, 16x12, 16x16) dynamically via command/config.
@@ -29,6 +29,5 @@ This document tracks upcoming Quality of Life (QoL) features and proposed enhanc
 - [ ] **Quick Container Transfer**: Advanced hover-click rules for quick-moving item categories to containers.
 
 ## 3. Other Modern QoL Features
-- [ ] **Mod Icon Refinement**: Design a custom 16x16 pixel art icon for WorkersTweaks (replacing temporary crossed tools).
-- [ ] **Item Tooltips & Durability**: Show exact numerical durability and item IDs on hover.
+- [x] **Mod Icon**: Custom human-designed wrench icon (`icon.png`) shipped with the mod.
 - [ ] **Auto-Refill**: Automatically replace broken tools/depleted hotbar stacks from inventory.
