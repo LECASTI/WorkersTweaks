@@ -45,10 +45,8 @@ public class HitpanelManager {
             mc.activeCamera.getViewVector(1.0f).z()
         );
 
-        float pitch = player.xRot;
-
-        // Get candidate facing sides (allows overlap around 40-45 degrees)
-        Set<Side> candidateSides = getCandidateFacingSides(viewVec, pitch);
+        // Get candidate facing sides with 3D vector overlap across ALL 6 direction junctions
+        Set<Side> candidateSides = getCandidateFacingSides(viewVec);
 
         // Scan blocks in radius
         for (int x = playerX - scanRadius; x <= playerX + scanRadius; x++) {
@@ -62,30 +60,32 @@ public class HitpanelManager {
         }
     }
 
-    private static Set<Side> getCandidateFacingSides(Vector3d viewVec, float pitch) {
+    /**
+     * 3D Vector Overlap Filter across all 6 cardinal junctions (Down-East, Down-West, Down-North, Down-South, Up-*, North-West, etc.)
+     */
+    private static Set<Side> getCandidateFacingSides(Vector3d viewVec) {
         Set<Side> sides = new HashSet<>();
         double vx = viewVec.x();
         double vy = viewVec.y();
         double vz = viewVec.z();
 
-        // Horizontal direction
-        Side horizSide;
-        if (Math.abs(vx) > Math.abs(vz)) {
-            horizSide = vx < 0 ? Side.EAST : Side.WEST;
-        } else {
-            horizSide = vz < 0 ? Side.SOUTH : Side.NORTH;
-        }
+        double threshold = 0.35; // Vector component overlap threshold
 
-        // Overlap zone around 40-50 degrees: include BOTH top face and horizontal face
-        if (pitch >= (overlapAngle - 10.0f) && pitch <= (overlapAngle + 15.0f)) {
+        // Vertical components
+        if (vy < -threshold) sides.add(Side.TOP);     // Looking down
+        if (vy > threshold)  sides.add(Side.BOTTOM);  // Looking up
+
+        // Horizontal X components
+        if (vx < -threshold) sides.add(Side.EAST);    // Looking West -> East block face
+        if (vx > threshold)  sides.add(Side.WEST);    // Looking East -> West block face
+
+        // Horizontal Z components
+        if (vz < -threshold) sides.add(Side.SOUTH);   // Looking North -> South block face
+        if (vz > threshold)  sides.add(Side.NORTH);   // Looking South -> North block face
+
+        // Fallback if view vector is somehow degenerate
+        if (sides.isEmpty()) {
             sides.add(Side.TOP);
-            sides.add(horizSide);
-        } else if (vy < -0.707 || pitch > (overlapAngle + 15.0f)) {
-            sides.add(Side.TOP); // Looking down
-        } else if (vy > 0.707 || pitch < -45.0f) {
-            sides.add(Side.BOTTOM); // Looking up
-        } else {
-            sides.add(horizSide); // Horizontal
         }
 
         return sides;
