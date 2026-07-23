@@ -6,7 +6,7 @@ import com.mojang.brigadier.builder.ArgumentBuilderLiteral;
 import com.mojang.brigadier.builder.ArgumentBuilderRequired;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.option.GameSettings;
+
 import net.minecraft.client.option.OptionBoolean;
 import net.minecraft.core.item.ItemStack;
 import net.minecraft.core.net.command.CommandManager;
@@ -30,7 +30,6 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 	public static OptionBoolean optionReacharound = new OptionBoolean("option.workerstweaks.reacharound", true);
 
 	public static Hitpanel currentTargetedPanel = null;
-	private static TilePos lastPlacedTilePos = null;
 
 	@Override
 	public void onInitialize() {
@@ -180,21 +179,7 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 			currentTargetedPanel = null;
 		}
 
-		// CONTINUOUS AUTO-BRIDGING: When holding interact (right-click) over hitpanel while walking
-		if (currentTargetedPanel != null && GameSettings.KEY_INTERACT.isPressed()) {
-			float pitch = mc.thePlayer.xRot;
-			int tX = currentTargetedPanel.targetX;
-			int tY = currentTargetedPanel.targetY;
-			int tZ = currentTargetedPanel.targetZ;
-			if (currentTargetedPanel.side == net.minecraft.core.util.helper.Side.TOP && pitch >= HitpanelManager.pitchThreshold) {
-				tY = currentTargetedPanel.parentY - 1;
-			}
 
-			TilePos currentTile = new TilePos(tX, tY, tZ);
-			if (lastPlacedTilePos == null || !lastPlacedTilePos.equals(currentTile)) {
-				handleRightClick();
-			}
-		}
 	}
 
 	public static void handleRightClick() {
@@ -212,7 +197,6 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 			isDownward = true;
 		}
 
-		lastPlacedTilePos = new TilePos(targetX, targetY, targetZ);
 
 		// NATIVE BLOCK PLACEMENT: Call BTA native placeItemStackOnTile
 		ItemStack heldItem = mc.thePlayer.getHeldItem();

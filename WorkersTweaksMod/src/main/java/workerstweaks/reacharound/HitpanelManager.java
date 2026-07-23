@@ -18,7 +18,7 @@ public class HitpanelManager {
     public static boolean debugMode = true;
     public static int scanRadius = 4;
     public static float pitchThreshold = 85.0f; // Lowered default pitch threshold to 85.0 deg
-    public static float overlapAngle = 4.0f;    // Default 4 degrees overlap tolerance
+    public static float overlapAngle = 2.0f;    // Default 2 degrees overlap tolerance
 
     private static final List<Hitpanel> activePanels = new ArrayList<>();
 
@@ -30,7 +30,7 @@ public class HitpanelManager {
         debugMode = true;
         scanRadius = 4;
         pitchThreshold = 85.0f;
-        overlapAngle = 4.0f;
+        overlapAngle = 2.0f;
     }
 
     public static void updatePanels(Minecraft mc) {

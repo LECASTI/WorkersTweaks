@@ -85,8 +85,8 @@ public class ClientCommandHandler {
             case "overlap":
                 if (parts.length > 2) {
                     if (parts[2].equalsIgnoreCase("reset")) {
-                        HitpanelManager.overlapAngle = 4.0f;
-                        mc.thePlayer.sendMessage("§e[WorkersTweaks] §7Face overlap tolerance reset to default: §a4.0°");
+                        HitpanelManager.overlapAngle = 2.0f;
+                        mc.thePlayer.sendMessage("§e[WorkersTweaks] §7Face overlap tolerance reset to default: §a2.0°");
                     } else {
                         try {
                             float o = Float.parseFloat(parts[2]);
