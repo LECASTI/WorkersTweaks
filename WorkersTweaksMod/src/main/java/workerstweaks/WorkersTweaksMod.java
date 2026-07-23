@@ -36,73 +36,79 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 
 		// Register Brigadier client commands for /wt and /helpwt ONLY
 		CommandManager.registerCommand(dispatcher -> {
+			ArgumentBuilderLiteral<CommandSource> debugCmd = ArgumentBuilderLiteral.<CommandSource>literal("debug")
+				.executes(ctx -> {
+					HitpanelManager.debugMode = !HitpanelManager.debugMode;
+					ctx.getSource().sendMessage("§e[WorkersTweaks] §7Hitpanel debug rendering: " + (HitpanelManager.debugMode ? "§aENABLED" : "§cDISABLED"));
+					return 1;
+				});
+
+			ArgumentBuilderLiteral<CommandSource> radiusCmd = ArgumentBuilderLiteral.<CommandSource>literal("radius")
+				.executes(ctx -> {
+					ctx.getSource().sendMessage("§e[WorkersTweaks] §7Current scan radius: §a" + HitpanelManager.scanRadius + " blocks");
+					return 1;
+				})
+				.then(ArgumentBuilderRequired.<CommandSource, Integer>argument("value", ArgumentTypeInteger.integer(1, 16))
+					.executes(ctx -> {
+						int val = ArgumentTypeInteger.getInteger(ctx, "value");
+						HitpanelManager.scanRadius = val;
+						ctx.getSource().sendMessage("§e[WorkersTweaks] §7Scan radius set to: §a" + val + " blocks");
+						return 1;
+					})
+				);
+
+			ArgumentBuilderLiteral<CommandSource> pitchCmd = ArgumentBuilderLiteral.<CommandSource>literal("pitch")
+				.executes(ctx -> {
+					ctx.getSource().sendMessage("§e[WorkersTweaks] §7Current downward pitch threshold: §a" + HitpanelManager.pitchThreshold + "°");
+					return 1;
+				})
+				.then(ArgumentBuilderRequired.<CommandSource, Float>argument("angle", ArgumentTypeFloat.floatArg(0.0f, 90.0f))
+					.executes(ctx -> {
+						float val = ArgumentTypeFloat.getFloat(ctx, "angle");
+						HitpanelManager.pitchThreshold = val;
+						ctx.getSource().sendMessage("§e[WorkersTweaks] §7Downward pitch threshold set to: §a" + val + "°");
+						return 1;
+					})
+				);
+
+			ArgumentBuilderLiteral<CommandSource> overlapCmd = ArgumentBuilderLiteral.<CommandSource>literal("overlap")
+				.executes(ctx -> {
+					ctx.getSource().sendMessage("§e[WorkersTweaks] §7Current overlap tolerance: §a" + HitpanelManager.overlapAngle + "°");
+					return 1;
+				})
+				.then(ArgumentBuilderRequired.<CommandSource, Float>argument("angle", ArgumentTypeFloat.floatArg(0.0f, 90.0f))
+					.executes(ctx -> {
+						float val = ArgumentTypeFloat.getFloat(ctx, "angle");
+						HitpanelManager.overlapAngle = val;
+						ctx.getSource().sendMessage("§e[WorkersTweaks] §7Face overlap tolerance set to: §a" + val + "°");
+						return 1;
+					})
+				);
+
+			ArgumentBuilderLiteral<CommandSource> reacharoundCmd = ArgumentBuilderLiteral.<CommandSource>literal("reacharound")
+				.executes(ctx -> {
+					optionReacharound.value = !optionReacharound.value;
+					ctx.getSource().sendMessage("§e[WorkersTweaks] §7Reacharound feature: " + (optionReacharound.value ? "§aENABLED" : "§cDISABLED"));
+					return 1;
+				});
+
+			ArgumentBuilderLiteral<CommandSource> helpCmd = ArgumentBuilderLiteral.<CommandSource>literal("help")
+				.executes(ctx -> {
+					printHelp(ctx.getSource());
+					return 1;
+				});
+
 			ArgumentBuilderLiteral<CommandSource> wt = ArgumentBuilderLiteral.<CommandSource>literal("wt")
 				.executes(ctx -> {
 					printHelp(ctx.getSource());
 					return 1;
 				})
-				.then(ArgumentBuilderLiteral.<CommandSource>literal("debug")
-					.executes(ctx -> {
-						HitpanelManager.debugMode = !HitpanelManager.debugMode;
-						ctx.getSource().sendMessage("§e[WorkersTweaks] §7Hitpanel debug rendering: " + (HitpanelManager.debugMode ? "§aENABLED" : "§cDISABLED"));
-						return 1;
-					})
-				)
-				.then(ArgumentBuilderLiteral.<CommandSource>literal("radius")
-					.executes(ctx -> {
-						ctx.getSource().sendMessage("§e[WorkersTweaks] §7Current scan radius: §a" + HitpanelManager.scanRadius + " blocks");
-						return 1;
-					})
-					.then(ArgumentBuilderRequired.<CommandSource, Integer>argument("value", ArgumentTypeInteger.integer(1, 16))
-						.executes(ctx -> {
-							int val = ArgumentTypeInteger.getInteger(ctx, "value");
-							HitpanelManager.scanRadius = val;
-							ctx.getSource().sendMessage("§e[WorkersTweaks] §7Scan radius set to: §a" + val + " blocks");
-							return 1;
-						})
-					)
-				)
-				.then(ArgumentBuilderLiteral.<CommandSource>literal("pitch")
-					.executes(ctx -> {
-						ctx.getSource().sendMessage("§e[WorkersTweaks] §7Current downward pitch threshold: §a" + HitpanelManager.pitchThreshold + "°");
-						return 1;
-					})
-					.then(ArgumentBuilderRequired.<CommandSource, Float>argument("angle", ArgumentTypeFloat.floatArg(0.0f, 90.0f))
-						.executes(ctx -> {
-							float val = ArgumentTypeFloat.getFloat(ctx, "angle");
-							HitpanelManager.pitchThreshold = val;
-							ctx.getSource().sendMessage("§e[WorkersTweaks] §7Downward pitch threshold set to: §a" + val + "°");
-							return 1;
-						})
-					)
-				)
-				.then(ArgumentBuilderLiteral.<CommandSource>literal("overlap")
-					.executes(ctx -> {
-						ctx.getSource().sendMessage("§e[WorkersTweaks] §7Current overlap tolerance: §a" + HitpanelManager.overlapAngle + "°");
-						return 1;
-					})
-					.then(ArgumentBuilderRequired.<CommandSource, Float>argument("angle", ArgumentTypeFloat.floatArg(0.0f, 90.0f))
-						.executes(ctx -> {
-							float val = ArgumentTypeFloat.getFloat(ctx, "angle");
-							HitpanelManager.overlapAngle = val;
-							ctx.getSource().sendMessage("§e[WorkersTweaks] §7Face overlap tolerance set to: §a" + val + "°");
-							return 1;
-						})
-					)
-				)
-				.then(ArgumentBuilderLiteral.<CommandSource>literal("reacharound")
-					.executes(ctx -> {
-						optionReacharound.value = !optionReacharound.value;
-						ctx.getSource().sendMessage("§e[WorkersTweaks] §7Reacharound feature: " + (optionReacharound.value ? "§aENABLED" : "§cDISABLED"));
-						return 1;
-					})
-				)
-				.then(ArgumentBuilderLiteral.<CommandSource>literal("help")
-					.executes(ctx -> {
-						printHelp(ctx.getSource());
-						return 1;
-					})
-				);
+				.then(debugCmd)
+				.then(radiusCmd)
+				.then(pitchCmd)
+				.then(overlapCmd)
+				.then(reacharoundCmd)
+				.then(helpCmd);
 
 			dispatcher.register(wt);
 

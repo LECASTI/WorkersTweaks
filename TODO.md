@@ -6,12 +6,16 @@ This document tracks upcoming Quality of Life (QoL) features and proposed enhanc
 - [ ] **Programmatically Kill BTA Native Easy Bridge Outline**: Inject via Mixin to suppress/cancel BTA's native `drawTileSelectionBox` outline rendering regardless of `EASY_BRIDGE_OUTLINE` setting.
 - [x] **Disable Native BTA Easy Bridge**: Block and force `mc.canBridge = false` to prevent BTA native bridge precedence.
 - [x] **3D Vector Overlap Hitplane Engine**:
-  - 16x4 relative pixels (1x0.25 blocks) flat 2D quads facing camera across all 6 cardinal direction junctions.
-  - Candidate blending for diagonal viewing angles (e.g. 40-45° pitch and 45° yaw).
-- [x] **Selection Box Outline Preview**:
+  - 16x8 relative pixels (1x0.5 blocks) flat 2D quads facing camera across all 6 cardinal direction junctions.
+  - Candidate blending for diagonal viewing angles (e.g. 4° overlap tolerance).
+- [x] **Selection Box Outline Preview & Native Block Placement**:
   - Render target block selection outline box at target position in-plane when hovering over any hitpanel.
-  - Push selection box outline down 1 layer below (`parentY - 1`) when hovering over top face at pitch ≥ 85°.
-- [x] **Dynamic Brigadier Commands**: Full `/wt debug`, `/wt pitch`, `/wt overlap`, `/wt radius`, `/wt reacharound`, and `/helpwt` commands with native Brigadier autocomplete.
+  - Call native `placeItemStackOnTile` and `swingItem()` when right-clicking hitpanels.
+  - Push selection box outline down 1 layer below (`parentY - 1`) when hovering over top face at pitch ≥ 80°.
+- [x] **Dynamic Brigadier Commands**: Full `/wt debug`, `/wt pitch`, `/wt overlap`, `/wt radius`, `/wt reacharound`, and `/helpwt` commands with color formatting and parameter queries.
+
+## OPTIONAL / LOW PRIORITY
+- [ ] **Overlap Simplification**: Toggleable feature to select and draw only the single closest panel when facing 3D corner overlap junctions with multiple candidate panels.
 
 ## 1. Advanced Control Configuration Panel
 - [ ] **Combo Hotkey Support**: Allow binding combination keys (e.g. `Ctrl + Shift + Key`, `Alt + Key`).
