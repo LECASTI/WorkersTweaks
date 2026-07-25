@@ -8,26 +8,46 @@ import net.fabricmc.api.ModInitializer;
 import net.minecraft.client.Minecraft;
 
 import net.minecraft.client.option.OptionBoolean;
+import net.minecraft.client.option.GameSettings;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.input.InputDevice;
 import net.minecraft.core.item.ItemStack;
 import net.minecraft.core.net.command.CommandManager;
 import net.minecraft.core.net.command.CommandSource;
+import net.minecraft.core.net.command.TextFormatting;
 import net.minecraft.core.util.phys.HitResult;
 import net.minecraft.core.world.pos.TilePos;
 import org.joml.Vector3d;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import net.minecraft.client.gui.hud.component.HudComponents;
 import turniplabs.halplibe.HalpLibe;
 import turniplabs.halplibe.util.GameStartEntrypoint;
 import workerstweaks.gui.IHudIngame;
+import workerstweaks.gui.HudComponentReacharound;
 import workerstweaks.reacharound.Hitpanel;
 import workerstweaks.reacharound.HitpanelManager;
+
+import java.io.File;
 
 public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 	public static final Logger LOGGER = LoggerFactory.getLogger("workerstweaks");
 	public static final String MOD_ID = HalpLibe.registerMod("workerstweaks", true);
 
-	// Reacharound option
+	// Reacharound toggle option
 	public static OptionBoolean optionReacharound = new OptionBoolean("option.workerstweaks.reacharound", true);
+
+	// Reacharound toggle keybind (unbound by default)
+	public static final KeyBinding KEY_TOGGLE_REACHAROUND = GameSettings.register(
+			new KeyBinding("key.workerstweaks.toggle_reacharound")
+	);
+
+	private static boolean wasToggleKeyPressed = false;
+
+	public static HudComponentReacharound HUD_REACHAROUND;
+
+	// Game data directory (set in afterGameStart for config persistence)
+	public static File mcDataDir = null;
 
 	public static Hitpanel currentTargetedPanel = null;
 
@@ -40,55 +60,87 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 				.executes(ctx -> {
 					HitpanelManager.resetDefaults();
 					optionReacharound.value = true;
-					ctx.getSource().sendMessage("§e[WorkersTweaks] §aAll configuration parameters reset to default values.");
+					HudComponentReacharound.optionMonochrome.value = false;
+					HudComponentReacharound.optionHideOff.value = false;
+					HudComponentReacharound.optionHideAll.value = false;
+					HudComponentReacharound.optionToggleMessage.value = true;
+					WTConfig.save();
+					ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.GREEN + "All configuration parameters reset to default values.");
 					return 1;
 				});
 
 			ArgumentBuilderLiteral<CommandSource> debugCmd = ArgumentBuilderLiteral.<CommandSource>literal("debug")
 				.executes(ctx -> {
 					HitpanelManager.debugMode = !HitpanelManager.debugMode;
-					ctx.getSource().sendMessage("§e[WorkersTweaks] §7Hitpanel debug rendering: " + (HitpanelManager.debugMode ? "§aENABLED" : "§cDISABLED"));
+					ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Hitpanel debug rendering: " + (HitpanelManager.debugMode ? TextFormatting.GREEN + "ENABLED" : TextFormatting.RED + "DISABLED"));
 					return 1;
 				});
 
 			ArgumentBuilderLiteral<CommandSource> radiusCmd = ArgumentBuilderLiteral.<CommandSource>literal("radius")
 				.executes(ctx -> {
-					ctx.getSource().sendMessage("§e[WorkersTweaks] §7Current scan radius: §a" + HitpanelManager.scanRadius + " blocks");
+					ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Current scan radius: " + TextFormatting.BLUE + HitpanelManager.scanRadius + TextFormatting.WHITE + " blocks");
 					return 1;
 				})
+				.then(ArgumentBuilderLiteral.<CommandSource>literal("reset")
+					.executes(ctx -> {
+						HitpanelManager.scanRadius = 4;
+						WTConfig.save();
+						ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Scan radius reset to default: " + TextFormatting.BLUE + "4" + TextFormatting.WHITE + " blocks");
+						return 1;
+					})
+				)
 				.then(ArgumentBuilderRequired.<CommandSource, Integer>argument("value", ArgumentTypeInteger.integer(1, 16))
 					.executes(ctx -> {
 						int val = ArgumentTypeInteger.getInteger(ctx, "value");
 						HitpanelManager.scanRadius = val;
-						ctx.getSource().sendMessage("§e[WorkersTweaks] §7Scan radius set to: §a" + val + " blocks");
+						WTConfig.save();
+						ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Scan radius set to: " + TextFormatting.BLUE + val + TextFormatting.WHITE + " blocks");
 						return 1;
 					})
 				);
 
 			ArgumentBuilderLiteral<CommandSource> pitchCmd = ArgumentBuilderLiteral.<CommandSource>literal("pitch")
 				.executes(ctx -> {
-					ctx.getSource().sendMessage("§e[WorkersTweaks] §7Current downward pitch threshold: §a" + HitpanelManager.pitchThreshold + "°");
+					ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Current downward pitch threshold: " + TextFormatting.BLUE + HitpanelManager.pitchThreshold + "°");
 					return 1;
 				})
+				.then(ArgumentBuilderLiteral.<CommandSource>literal("reset")
+					.executes(ctx -> {
+						HitpanelManager.pitchThreshold = 85.0f;
+						WTConfig.save();
+						ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Downward pitch threshold reset to default: " + TextFormatting.BLUE + "85.0°");
+						return 1;
+					})
+				)
 				.then(ArgumentBuilderRequired.<CommandSource, Float>argument("angle", ArgumentTypeFloat.floatArg(0.0f, 90.0f))
 					.executes(ctx -> {
 						float val = ArgumentTypeFloat.getFloat(ctx, "angle");
 						HitpanelManager.pitchThreshold = val;
-						ctx.getSource().sendMessage("§e[WorkersTweaks] §7Downward pitch threshold set to: §a" + val + "°");
+						WTConfig.save();
+						ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Downward pitch threshold set to: " + TextFormatting.BLUE + val + "°");
 						return 1;
 					})
 				);
 
 			ArgumentBuilderLiteral<CommandSource> overlapCmd = ArgumentBuilderLiteral.<CommandSource>literal("overlap")
 				.executes(ctx -> {
-					ctx.getSource().sendMessage("§e[WorkersTweaks] §7Current overlap tolerance: §a" + HitpanelManager.overlapAngle + "°");
+					ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Current overlap tolerance: " + TextFormatting.BLUE + HitpanelManager.overlapAngle + "°");
 					return 1;
 				})
+				.then(ArgumentBuilderLiteral.<CommandSource>literal("reset")
+					.executes(ctx -> {
+						HitpanelManager.overlapAngle = 2.0f;
+						WTConfig.save();
+						ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Face overlap tolerance reset to default: " + TextFormatting.BLUE + "2.0°");
+						return 1;
+					})
+				)
 				.then(ArgumentBuilderRequired.<CommandSource, Float>argument("angle", ArgumentTypeFloat.floatArg(0.0f, 90.0f))
 					.executes(ctx -> {
 						float val = ArgumentTypeFloat.getFloat(ctx, "angle");
 						HitpanelManager.overlapAngle = val;
-						ctx.getSource().sendMessage("§e[WorkersTweaks] §7Face overlap tolerance set to: §a" + val + "°");
+						WTConfig.save();
+						ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Face overlap tolerance set to: " + TextFormatting.BLUE + val + "°");
 						return 1;
 					})
 				);
@@ -96,9 +148,83 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 			ArgumentBuilderLiteral<CommandSource> reacharoundCmd = ArgumentBuilderLiteral.<CommandSource>literal("reacharound")
 				.executes(ctx -> {
 					optionReacharound.value = !optionReacharound.value;
-					ctx.getSource().sendMessage("§e[WorkersTweaks] §7Reacharound feature: " + (optionReacharound.value ? "§aENABLED" : "§cDISABLED"));
+					WTConfig.save();
+					if (HudComponentReacharound.optionToggleMessage.value) {
+						ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Reacharound: " + (optionReacharound.value ? TextFormatting.GREEN + "ENABLED" : TextFormatting.RED + "DISABLED"));
+					}
 					return 1;
 				});
+
+			ArgumentBuilderLiteral<CommandSource> sizeCmd = ArgumentBuilderLiteral.<CommandSource>literal("size")
+				.executes(ctx -> {
+					ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Current panel extent: " + TextFormatting.BLUE + HitpanelManager.panelExtent + TextFormatting.WHITE + " blocks");
+					return 1;
+				})
+				.then(ArgumentBuilderLiteral.<CommandSource>literal("reset")
+					.executes(ctx -> {
+						HitpanelManager.panelExtent = 0.50f;
+						WTConfig.save();
+						ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Panel extent reset to default: " + TextFormatting.BLUE + "0.5" + TextFormatting.WHITE + " blocks");
+						return 1;
+					})
+				)
+				.then(ArgumentBuilderRequired.<CommandSource, Float>argument("size", ArgumentTypeFloat.floatArg(0.05f, 1.0f))
+					.executes(ctx -> {
+						float val = ArgumentTypeFloat.getFloat(ctx, "size");
+						HitpanelManager.panelExtent = val;
+						WTConfig.save();
+						ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Panel extent set to: " + TextFormatting.BLUE + val + TextFormatting.WHITE + " blocks");
+						return 1;
+					})
+				);
+
+			ArgumentBuilderLiteral<CommandSource> hideCmd = ArgumentBuilderLiteral.<CommandSource>literal("hide")
+				.executes(ctx -> {
+					HudComponentReacharound.optionHideAll.value = !HudComponentReacharound.optionHideAll.value;
+					WTConfig.save();
+					ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Hide indicator label: " + (HudComponentReacharound.optionHideAll.value ? TextFormatting.GREEN + "ENABLED" : TextFormatting.RED + "DISABLED"));
+					return 1;
+				})
+				.then(ArgumentBuilderLiteral.<CommandSource>literal("reset")
+					.executes(ctx -> {
+						HudComponentReacharound.optionHideAll.value = false;
+						WTConfig.save();
+						ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Hide indicator label reset to default: " + TextFormatting.RED + "DISABLED");
+						return 1;
+					})
+				);
+
+			ArgumentBuilderLiteral<CommandSource> hideoffCmd = ArgumentBuilderLiteral.<CommandSource>literal("hideoff")
+				.executes(ctx -> {
+					HudComponentReacharound.optionHideOff.value = !HudComponentReacharound.optionHideOff.value;
+					WTConfig.save();
+					ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Hide indicator when reacharound is OFF: " + (HudComponentReacharound.optionHideOff.value ? TextFormatting.GREEN + "ENABLED" : TextFormatting.RED + "DISABLED"));
+					return 1;
+				})
+				.then(ArgumentBuilderLiteral.<CommandSource>literal("reset")
+					.executes(ctx -> {
+						HudComponentReacharound.optionHideOff.value = false;
+						WTConfig.save();
+						ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Hide indicator when reacharound is OFF reset to default: " + TextFormatting.RED + "DISABLED");
+						return 1;
+					})
+				);
+
+			ArgumentBuilderLiteral<CommandSource> togglemsgCmd = ArgumentBuilderLiteral.<CommandSource>literal("togglemsg")
+				.executes(ctx -> {
+					HudComponentReacharound.optionToggleMessage.value = !HudComponentReacharound.optionToggleMessage.value;
+					WTConfig.save();
+					ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Show toggle chat message: " + (HudComponentReacharound.optionToggleMessage.value ? TextFormatting.GREEN + "ENABLED" : TextFormatting.RED + "DISABLED"));
+					return 1;
+				})
+				.then(ArgumentBuilderLiteral.<CommandSource>literal("reset")
+					.executes(ctx -> {
+						HudComponentReacharound.optionToggleMessage.value = true;
+						WTConfig.save();
+						ctx.getSource().sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Show toggle chat message reset to default: " + TextFormatting.GREEN + "ENABLED");
+						return 1;
+					})
+				);
 
 			ArgumentBuilderLiteral<CommandSource> helpCmd = ArgumentBuilderLiteral.<CommandSource>literal("help")
 				.executes(ctx -> {
@@ -117,6 +243,10 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 				.then(pitchCmd)
 				.then(overlapCmd)
 				.then(reacharoundCmd)
+				.then(sizeCmd)
+				.then(hideCmd)
+				.then(hideoffCmd)
+				.then(togglemsgCmd)
 				.then(helpCmd);
 
 			dispatcher.register(wt);
@@ -129,14 +259,18 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 	}
 
 	private static void printHelp(CommandSource source) {
-		source.sendMessage("§e=== WorkersTweaks Configuration Commands ===");
-		source.sendMessage("§b/wt debug §7- Toggle 3D hitpanel rendering");
-		source.sendMessage("§b/wt radius [1-16|reset] §7- View/Set scan radius (current: §a" + HitpanelManager.scanRadius + "§7)");
-		source.sendMessage("§b/wt pitch [0-90|reset] §7- View/Set downward pitch threshold (current: §a" + HitpanelManager.pitchThreshold + "°§7)");
-		source.sendMessage("§b/wt overlap [0-90|reset] §7- View/Set face overlap tolerance (current: §a" + HitpanelManager.overlapAngle + "°§7)");
-		source.sendMessage("§b/wt reacharound §7- Toggle reacharound feature");
-		source.sendMessage("§b/wt reset §7- Reset all settings to defaults");
-		source.sendMessage("§b/helpwt §7- Display this help menu");
+		source.sendMessage(TextFormatting.PURPLE + "=== WorkersTweaks Configuration Commands ===");
+		source.sendMessage(TextFormatting.BLUE + "/wt debug " + TextFormatting.WHITE + "- Toggle 3D hitpanel rendering");
+		source.sendMessage(TextFormatting.BLUE + "/wt radius [1-16|reset] " + TextFormatting.WHITE + "- View/Set scan radius (current: " + TextFormatting.BLUE + HitpanelManager.scanRadius + TextFormatting.WHITE + ")");
+		source.sendMessage(TextFormatting.BLUE + "/wt pitch [0-90|reset] " + TextFormatting.WHITE + "- View/Set downward pitch threshold (current: " + TextFormatting.BLUE + HitpanelManager.pitchThreshold + "°" + TextFormatting.WHITE + ")");
+		source.sendMessage(TextFormatting.BLUE + "/wt overlap [0-90|reset] " + TextFormatting.WHITE + "- View/Set face overlap tolerance (current: " + TextFormatting.BLUE + HitpanelManager.overlapAngle + "°" + TextFormatting.WHITE + ")");
+		source.sendMessage(TextFormatting.BLUE + "/wt size [0.05-1.0|reset] " + TextFormatting.WHITE + "- View/Set hitpanel extent in blocks (current: " + TextFormatting.BLUE + HitpanelManager.panelExtent + TextFormatting.WHITE + ")");
+		source.sendMessage(TextFormatting.BLUE + "/wt reacharound " + TextFormatting.WHITE + "- Toggle reacharound feature");
+		source.sendMessage(TextFormatting.BLUE + "/wt hide " + TextFormatting.WHITE + "- Toggle hiding indicator label completely");
+		source.sendMessage(TextFormatting.BLUE + "/wt hideoff " + TextFormatting.WHITE + "- Toggle hiding indicator label when reacharound is OFF");
+		source.sendMessage(TextFormatting.BLUE + "/wt togglemsg " + TextFormatting.WHITE + "- Toggle chat message when reacharound state changes");
+		source.sendMessage(TextFormatting.BLUE + "/wt reset " + TextFormatting.WHITE + "- Reset all settings to defaults");
+		source.sendMessage(TextFormatting.BLUE + "/helpwt " + TextFormatting.WHITE + "- Display this help menu");
 	}
 
 	@Override
@@ -145,6 +279,15 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 
 	@Override
 	public void afterGameStart() {
+		Minecraft mc = Minecraft.getMinecraft();
+		if (mc != null) {
+			mcDataDir = mc.getMinecraftDir();
+			WTConfig.setGameDir(mcDataDir);
+			WTConfig.load();
+		}
+		HUD_REACHAROUND = HudComponents.register(
+			new HudComponentReacharound("workerstweaks.reacharound", HudComponentReacharound.getDefaultLayout())
+		);
 	}
 
 	public static void onClientTick() {
@@ -179,6 +322,18 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 			currentTargetedPanel = null;
 		}
 
+		// 4. Poll reacharound toggle keybind with edge detection
+		if (KEY_TOGGLE_REACHAROUND != null) {
+			boolean isPressed = KEY_TOGGLE_REACHAROUND.isPressed();
+			if (isPressed && !wasToggleKeyPressed) {
+				optionReacharound.value = !optionReacharound.value;
+				WTConfig.save();
+				if (mc.thePlayer != null && HudComponentReacharound.optionToggleMessage.value) {
+					mc.thePlayer.sendMessage(TextFormatting.PURPLE + "[WorkersTweaks] " + TextFormatting.WHITE + "Reacharound: " + (optionReacharound.value ? TextFormatting.GREEN + "ENABLED" : TextFormatting.RED + "DISABLED"));
+				}
+			}
+			wasToggleKeyPressed = isPressed;
+		}
 
 	}
 

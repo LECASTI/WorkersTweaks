@@ -1,6 +1,7 @@
 package workerstweaks.mixin;
 
 import net.minecraft.client.gui.options.components.BooleanOptionComponent;
+import net.minecraft.client.gui.options.components.KeyBindingComponent;
 import net.minecraft.client.gui.options.components.OptionsCategory;
 import net.minecraft.client.gui.options.components.OptionsComponent;
 import net.minecraft.client.gui.options.data.OptionsPages;
@@ -20,6 +21,14 @@ public class OptionsPagesMixin {
                 if (component instanceof OptionsCategory category) {
                     // First category in General page is Gameplay category
                     category.withComponent(new BooleanOptionComponent(WorkersTweaksMod.optionReacharound));
+                    break;
+                }
+            }
+        }
+        if (OptionsPages.CONTROLS != null && OptionsPages.CONTROLS.getComponents() != null) {
+            for (OptionsComponent component : OptionsPages.CONTROLS.getComponents()) {
+                if (component instanceof OptionsCategory category) {
+                    category.withComponent(new KeyBindingComponent(WorkersTweaksMod.KEY_TOGGLE_REACHAROUND));
                     break;
                 }
             }

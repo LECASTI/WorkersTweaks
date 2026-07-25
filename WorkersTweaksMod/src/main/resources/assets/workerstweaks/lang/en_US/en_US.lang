@@ -1,1 +1,7 @@
 options.option.workerstweaks.reacharound=Reacharound Placement
+key.workerstweaks.toggle_reacharound=Toggle Reacharound
+gui.hud.component.workerstweaks.reacharound=Reacharound Indicator
+options.option.workerstweaks.hud_monochrome=Monochrome Text
+options.option.workerstweaks.hud_hide_off=Hide When Off
+options.option.workerstweaks.hud_hide_all=Hide Indicator
+options.option.workerstweaks.toggle_message=Toggle Chat Message

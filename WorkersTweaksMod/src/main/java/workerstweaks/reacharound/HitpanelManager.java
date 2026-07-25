@@ -19,6 +19,7 @@ public class HitpanelManager {
     public static int scanRadius = 4;
     public static float pitchThreshold = 85.0f; // Lowered default pitch threshold to 85.0 deg
     public static float overlapAngle = 2.0f;    // Default 2 degrees overlap tolerance
+    public static float panelExtent = 0.50f;    // Hitpanel reach size in blocks (16x8 = 0.5 default)
 
     private static final List<Hitpanel> activePanels = new ArrayList<>();
 
@@ -31,6 +32,7 @@ public class HitpanelManager {
         scanRadius = 4;
         pitchThreshold = 85.0f;
         overlapAngle = 2.0f;
+        panelExtent = 0.50f;
     }
 
     public static void updatePanels(Minecraft mc) {
@@ -96,7 +98,7 @@ public class HitpanelManager {
 
     private static void generatePanelsForBlock(World world, int x, int y, int z, Set<Side> candidateSides) {
         double eps = 0.01;
-        double panelExtent = 0.50; // 16x8 relative pixels (0.5 blocks)
+        double panelExtent = HitpanelManager.panelExtent; // Configurable panel reach size
 
         // North (-Z) Face
         if (candidateSides.contains(Side.NORTH) && world.isAirBlock(x, y, z - 1)) {

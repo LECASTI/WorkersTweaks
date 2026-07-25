@@ -15,7 +15,21 @@ This document tracks upcoming Quality of Life (QoL) features and proposed enhanc
   - Render target block selection outline box at target position in-plane when hovering over any hitpanel.
   - Call native `placeItemStackOnTile` and `swingItem()` when right-clicking hitpanels.
   - Push selection box outline down 1 layer below (`parentY - 1`) when hovering over top face at pitch ≥ 85°.
-- [x] **Dynamic Brigadier Commands**: Full `/wt debug`, `/wt pitch`, `/wt overlap`, `/wt radius`, `/wt reacharound`, `/wt reset`, and `/helpwt` commands with color formatting and parameter queries.
+- [x] **Dynamic Brigadier Commands**: Full `/wt debug`, `/wt pitch`, `/wt overlap`, `/wt radius`, `/wt reacharound`, `/wt size`, `/wt reset`, and `/helpwt` commands with color formatting and parameter queries.
+
+## HIGH PRIORITY: Reacharound QoL
+- [x] **Reacharound Toggle Keybind**: Configurable keybind (`key.workerstweaks.toggle_reacharound`) that toggles `optionReacharound`. Configurable from Controls options page AND inline inside HUD Editor!
+- [x] **BTA Config Toggle**: `optionReacharound` registered in BTA's General → Gameplay settings page.
+- [x] **Persist All Settings**: `WTConfig` saves/loads `workerstweaks_options.txt` on game start and after every command mutation.
+- [x] **Native HUD Component**: `HudComponentReacharound` registered natively in BTA's HUD Layout Editor:
+  - Text horizontally centered within its HUD bounding box.
+  - Inline Keybinding component option directly in the HUD Editor popup.
+  - Inline `Monochrome Text` option (`TextFormatting.WHITE`).
+  - Inline `Hide When Off` option (`optionHideOff`) & `/wt hideoff` command.
+  - Inline `Hide Indicator` option (`optionHideAll`) & `/wt hide` command.
+  - Dimmed gray (`TextFormatting.GRAY`) HUD Editor preview when hidden by options.
+- [x] **BTA TextFormatting System Integration**: Discovered BTA 8.0's custom `TextFormatting` color palette mapping (Dye-color indexed). Replaced all raw section codes with `TextFormatting.PURPLE`, `TextFormatting.WHITE`, `TextFormatting.BLUE`, `TextFormatting.GREEN`, `TextFormatting.RED`.
+- [x] **Panel Size Command** (`/wt size`): Configurable hitpanel reach extent (0.05–1.0 blocks, default 0.5). Persistent.
 
 ## OPTIONAL / LOW PRIORITY
 - [ ] **Custom Hitpanel Size Option**: Allow configuring hitpanel size (e.g. 16x8, 16x12, 16x16) dynamically via command/config.
@@ -34,3 +48,4 @@ This document tracks upcoming Quality of Life (QoL) features and proposed enhanc
 ## 3. Other Modern QoL Features
 - [x] **Mod Icon**: Custom human-designed wrench icon (`icon.png`) shipped with the mod.
 - [ ] **Auto-Refill**: Automatically replace broken tools/depleted hotbar stacks from inventory.
+
