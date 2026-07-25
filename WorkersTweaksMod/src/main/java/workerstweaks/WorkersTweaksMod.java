@@ -290,11 +290,6 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 		);
 	}
 
-	public static int lastPlacedX = Integer.MIN_VALUE;
-	public static int lastPlacedY = Integer.MIN_VALUE;
-	public static int lastPlacedZ = Integer.MIN_VALUE;
-	public static int placementCooldown = 0;
-
 	public static void onClientTick() {
 		Minecraft mc = Minecraft.getMinecraft();
 		if (mc == null || mc.thePlayer == null || mc.activeCamera == null) return;
@@ -307,10 +302,6 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 
 		// 3. Perform raycast against hitpanels ONLY if player is facing/targeting air (not a solid tile)
 		boolean isTargetingSolidBlock = (mc.objectMouseOver instanceof HitResult.Tile);
-
-		if (placementCooldown > 0) {
-			placementCooldown--;
-		}
 
 		if (optionReacharound.value && !isTargetingSolidBlock) {
 			Vec3d eyePos = new Vec3d(
@@ -327,32 +318,6 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 
 			double reachDistance = 5.0;
 			currentTargetedPanel = HitpanelManager.findTargetHitpanel(eyePos, viewVec, reachDistance);
-
-			// Smart Position-Aware Placement:
-			// Trigger placement instantly when transitioning into a NEW block space (0-tick latency on edge crossing),
-			// or when placementCooldown expires for steady placement while staying in position.
-			if (currentTargetedPanel != null && GameSettings.KEY_INTERACT != null && GameSettings.KEY_INTERACT.isPressed()) {
-				float pitch = mc.thePlayer.xRot;
-				int targetX = currentTargetedPanel.targetX;
-				int targetY = currentTargetedPanel.targetY;
-				int targetZ = currentTargetedPanel.targetZ;
-
-				if (currentTargetedPanel.side == net.minecraft.core.util.helper.Side.TOP && pitch >= HitpanelManager.pitchThreshold) {
-					targetY = currentTargetedPanel.parentY - 1;
-				}
-
-				boolean isNewBlockPos = (targetX != lastPlacedX || targetY != lastPlacedY || targetZ != lastPlacedZ);
-
-				if (isNewBlockPos || placementCooldown <= 0) {
-					boolean placed = handleRightClick();
-					if (placed) {
-						lastPlacedX = targetX;
-						lastPlacedY = targetY;
-						lastPlacedZ = targetZ;
-						placementCooldown = 3; // 3-tick cooldown (~150ms) for stationary holding
-					}
-				}
-			}
 		} else {
 			currentTargetedPanel = null;
 		}
@@ -369,7 +334,6 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 			}
 			wasToggleKeyPressed = isPressed;
 		}
-
 	}
 
 	public static boolean handleRightClick() {
