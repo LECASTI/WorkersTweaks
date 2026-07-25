@@ -12,13 +12,27 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Manages active reacharound 3D hitpanels around the player.
+ * Performs raycasting, candidate side filtering with 3D overlap angle tolerance,
+ * and maintains configurable parameters (pitch threshold, scan radius, panel extent).
+ */
 public class HitpanelManager {
 
+    /** Toggle rendering 3D bounding boxes around candidate hitpanels */
     public static boolean debugMode = false;
+
+    /** Radius in blocks around player to scan for solid blocks and attach hitpanels */
     public static int scanRadius = 4;
-    public static float pitchThreshold = 85.0f; // Lowered default pitch threshold to 85.0 deg
-    public static float overlapAngle = 2.0f;    // Default 2 degrees overlap tolerance
-    public static float panelExtent = 0.50f;    // Hitpanel reach size in blocks (16x8 = 0.5 default)
+
+    /** Downward pitch threshold (in degrees). When pitch >= pitchThreshold (e.g. 85.0°), target Y drops to parentY - 1 */
+    public static float pitchThreshold = 85.0f;
+
+    /** Overlap angle tolerance in degrees for candidate side selection at block corners */
+    public static float overlapAngle = 2.0f;
+
+    /** Hitpanel reach extent size in blocks (default 0.50 blocks = 16x8 relative pixels) */
+    public static float panelExtent = 0.50f;
 
     private static final List<Hitpanel> activePanels = new ArrayList<>();
 

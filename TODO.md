@@ -1,51 +1,57 @@
 # WorkersTweaks Mod - Roadmap & TODO
 
-This document tracks upcoming Quality of Life (QoL) features and proposed enhancements for WorkersTweaks.
+This document tracks completed features, Quality of Life (QoL) enhancements, and future plans for WorkersTweaks.
 
-## HIGH PRIORITY: Server Compatibility
-- [ ] **Server Testing**: Verify all features work correctly in multiplayer. If BTA server code blocks reacharound block placement (e.g. anti-cheat, server-side validation), auto-detect connection type and disable reacharound gracefully when connected to a remote server (`mc.isSingleplayer()` or `mc.getNetHandler()` check).
+---
 
-## HIGH PRIORITY: Custom Hitplane Reacharound Engine & Native Easy Bridge Overhaul
-- [ ] **Programmatically Kill BTA Native Easy Bridge Outline**: Inject via Mixin to suppress/cancel BTA's native `drawTileSelectionBox` outline rendering regardless of `EASY_BRIDGE_OUTLINE` setting.
-- [x] **Disable Native BTA Easy Bridge**: Block and force `mc.canBridge = false` to prevent BTA native bridge precedence.
+## COMPLETED: Custom Hitplane Reacharound Engine & Native Easy Bridge Overhaul
+
+- [x] **Disable Native BTA Easy Bridge**: Overridden and forced `mc.canBridge = false` to enforce clean custom reacharound behavior without native conflict.
 - [x] **3D Vector Overlap Hitplane Engine**:
-  - 16x8 relative pixels (1x0.5 blocks) flat 2D quads facing camera across all 6 cardinal direction junctions.
-  - Candidate blending for diagonal viewing angles (e.g. 2° overlap tolerance).
+  - 16x8 relative pixels (0.5 blocks default) flat quads facing camera across 6 cardinal direction block junctions.
+  - Candidate blending with 3D vector overlap angle tolerance (default `2.0°`).
 - [x] **Selection Box Outline Preview & Native Block Placement**:
   - Render target block selection outline box at target position in-plane when hovering over any hitpanel.
-  - Call native `placeItemStackOnTile` and `swingItem()` when right-clicking hitpanels.
-  - Push selection box outline down 1 layer below (`parentY - 1`) when hovering over top face at pitch ≥ 85°.
-- [x] **Dynamic Brigadier Commands**: Full `/wt debug`, `/wt pitch`, `/wt overlap`, `/wt radius`, `/wt reacharound`, `/wt size`, `/wt reset`, and `/helpwt` commands with color formatting and parameter queries.
+  - Native `placeItemStackOnTile` and `swingItem()` execution on right-click.
+  - Downward pitch adjustment: when looking straight down (`pitch >= 85°`), top face reacharound target position is pushed down 1 layer (`parentY - 1`) for seamless downward bridging.
+- [x] **Fast Bridging Tick Acceleration**:
+  - Automatically reduces native right-click hold repeat delay from 4 ticks (200ms) down to 2 ticks (100ms) while reacharound target is active.
+- [x] **Dynamic Brigadier Command Suite (`/wt`)**:
+  - `/wt reacharound` — Toggle reacharound feature state on/off.
+  - `/wt pitch [0-90|reset]` — View or set downward pitch threshold angle (default `85.0°`).
+  - `/wt overlap [0-90|reset]` — View or set face overlap angle tolerance (default `2.0°`).
+  - `/wt size [0.05-1.0|reset]` — View or set hitpanel reach extent size in blocks (default `0.50`).
+  - `/wt radius [1-8|reset]` — View or set hitpanel scan radius in blocks (default `4`).
+  - `/wt debug` — Toggle 3D bounding box debug preview rendering.
+  - `/wt hide` — Toggle hiding HUD indicator label completely.
+  - `/wt hideoff` — Toggle hiding HUD indicator label when reacharound is OFF.
+  - `/wt togglemsg` — Toggle chat notifications when reacharound state changes.
+  - `/wt reset` — Reset all configuration settings to default values.
+  - `/helpwt` — Display formatted color-coded command menu.
+- [x] **Reacharound QoL & Customization**:
+  - **Keybind Toggle**: Registered `key.workerstweaks.toggle_reacharound` (unbound by default). Accessible in Controls menu and natively inside BTA's HUD Layout Editor popup.
+  - **Options Page**: `optionReacharound` integrated directly into BTA's Gameplay settings page.
+  - **Native HUD Component**: Integrated `HudComponentReacharound` into BTA's native HUD Layout Editor:
+    - Text horizontally centered in HUD bounding box.
+    - Inline keybinding configuration.
+    - Monochrome text option (`TextFormatting.WHITE`).
+    - Hide indicator when OFF / Hide indicator completely options.
+    - Gray preview text (`TextFormatting.GRAY`) in HUD Editor when disabled.
+  - **Persistence**: All settings saved & loaded automatically via `WTConfig` (`workerstweaks_options.txt`).
+- [x] **BTA TextFormatting Color System**: Native integration with BTA 8.0's dye-color indexed `TextFormatting` palette.
+- [x] **Mod Icon**: Human-designed wrench icon (`icon.png`) packaged in mod assets.
 
-## HIGH PRIORITY: Reacharound QoL
-- [x] **Reacharound Toggle Keybind**: Configurable keybind (`key.workerstweaks.toggle_reacharound`) that toggles `optionReacharound`. Configurable from Controls options page AND inline inside HUD Editor!
-- [x] **BTA Config Toggle**: `optionReacharound` registered in BTA's General → Gameplay settings page.
-- [x] **Persist All Settings**: `WTConfig` saves/loads `workerstweaks_options.txt` on game start and after every command mutation.
-- [x] **Native HUD Component**: `HudComponentReacharound` registered natively in BTA's HUD Layout Editor:
-  - Text horizontally centered within its HUD bounding box.
-  - Inline Keybinding component option directly in the HUD Editor popup.
-  - Inline `Monochrome Text` option (`TextFormatting.WHITE`).
-  - Inline `Hide When Off` option (`optionHideOff`) & `/wt hideoff` command.
-  - Inline `Hide Indicator` option (`optionHideAll`) & `/wt hide` command.
-  - Dimmed gray (`TextFormatting.GRAY`) HUD Editor preview when hidden by options.
-- [x] **BTA TextFormatting System Integration**: Discovered BTA 8.0's custom `TextFormatting` color palette mapping (Dye-color indexed). Replaced all raw section codes with `TextFormatting.PURPLE`, `TextFormatting.WHITE`, `TextFormatting.BLUE`, `TextFormatting.GREEN`, `TextFormatting.RED`.
-- [x] **Panel Size Command** (`/wt size`): Configurable hitpanel reach extent (0.05–1.0 blocks, default 0.5). Persistent.
+---
 
-## OPTIONAL / LOW PRIORITY
-- [ ] **Custom Hitpanel Size Option**: Allow configuring hitpanel size (e.g. 16x8, 16x12, 16x16) dynamically via command/config.
-- [ ] **Overlap Simplification**: Toggleable feature to select and draw only the single closest panel when facing 3D corner overlap junctions with multiple candidate panels.
+## FUTURE ROADMAP & UPCOMING FEATURES
 
-## 1. Advanced Control Configuration Panel
-- [ ] **Combo Hotkey Support**: Allow binding combination keys (e.g. `Ctrl + Shift + Key`, `Alt + Key`).
-- [ ] **Conflict Detection**: Color-code conflicting hotkeys in the keybinding menu.
-- [ ] **Search Bar**: Add a live search/filter bar to locate specific keybindings rapidly.
-- [ ] **Keyboard Layout Detection & Visualizer**: Interactive keyboard overlay detecting layout form factors (100%, TKL, 70%, 60%) to visually display bound keys.
+### 1. Server Compatibility
+- [ ] **Multiplayer Validation**: Verify reacharound behavior on remote multiplayer servers. Auto-detect connection state (`mc.isSingleplayer()`) to handle anti-cheat/server validation gracefully if needed.
 
-## 2. Inventory & Dragging QoL
-- [ ] **Smart Item Dropping**: Holding `Ctrl + Q` while dragging/hovering the mouse cursor over inventory slots drops all matching item stacks.
-- [ ] **Quick Container Transfer**: Advanced hover-click rules for quick-moving item categories to containers.
+### 2. Control & Interface Polish
+- [ ] **Combo Hotkey Support**: Allow binding combination hotkeys (e.g. `Ctrl + Key`).
+- [ ] **Conflict Detection**: Visual conflict warnings for keybindings in BTA controls menu.
 
-## 3. Other Modern QoL Features
-- [x] **Mod Icon**: Custom human-designed wrench icon (`icon.png`) shipped with the mod.
-- [ ] **Auto-Refill**: Automatically replace broken tools/depleted hotbar stacks from inventory.
-
+### 3. Inventory & Gameplay QoL
+- [ ] **Smart Item Dropping**: Holding `Ctrl + Q` drops matching item stacks from inventory slots.
+- [ ] **Auto-Refill**: Automatically restock depleted hotbar item stacks or broken tools from inventory.

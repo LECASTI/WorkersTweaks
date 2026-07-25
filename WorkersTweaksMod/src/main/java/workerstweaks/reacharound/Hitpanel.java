@@ -3,6 +3,10 @@ package workerstweaks.reacharound;
 import net.minecraft.core.util.helper.Side;
 import workerstweaks.helper.Vec3d;
 
+/**
+ * Represents an interactive 3D hitpanel attached to a block face.
+ * Performs 3D AABB ray-intersection detection to enable reacharound block placement.
+ */
 public class Hitpanel {
 
     public enum Type {
@@ -59,7 +63,6 @@ public class Hitpanel {
         if ((tNear > tMaxZ) || (tMinZ > tFar)) return -1;
 
         tNear = Math.max(tNear, tMinZ);
-        tFar = Math.min(tFar, tMaxZ);
 
         if (tNear >= 0 && tNear <= maxDistance) {
             return tNear;

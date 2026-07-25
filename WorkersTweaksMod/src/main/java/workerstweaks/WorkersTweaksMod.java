@@ -30,6 +30,11 @@ import workerstweaks.reacharound.HitpanelManager;
 
 import java.io.File;
 
+/**
+ * Main entrypoint and event orchestrator for WorkersTweaks.
+ * Manages client tick updates, reacharound raycasting, placement execution,
+ * HUD components, and keybind toggles.
+ */
 public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 	public static final Logger LOGGER = LoggerFactory.getLogger("workerstweaks");
 	public static final String MOD_ID = HalpLibe.registerMod("workerstweaks", true);
