@@ -1,7 +1,7 @@
 package workerstweaks.reacharound;
 
 import net.minecraft.core.util.helper.Side;
-import org.joml.Vector3dc;
+import workerstweaks.helper.Vec3d;
 
 public class Hitpanel {
 
@@ -38,7 +38,7 @@ public class Hitpanel {
      * Checks if a 3D ray (origin + dir * t) intersects this hitpanel's bounding box.
      * Returns distance t if hit, or -1 if miss.
      */
-    public double intersectRay(Vector3dc origin, Vector3dc dir, double maxDistance) {
+    public double intersectRay(Vec3d origin, Vec3d dir, double maxDistance) {
         double tMinX = (minX - origin.x()) / (dir.x() == 0 ? 1e-8 : dir.x());
         double tMaxX = (maxX - origin.x()) / (dir.x() == 0 ? 1e-8 : dir.x());
         if (tMinX > tMaxX) { double temp = tMinX; tMinX = tMaxX; tMaxX = temp; }

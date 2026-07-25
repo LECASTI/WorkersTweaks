@@ -5,8 +5,7 @@ import net.minecraft.core.entity.player.Player;
 import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.core.util.helper.Side;
 import net.minecraft.core.world.World;
-import org.joml.Vector3d;
-import org.joml.Vector3dc;
+import workerstweaks.helper.Vec3d;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -48,7 +47,7 @@ public class HitpanelManager {
         int playerY = MathHelper.floor(player.y);
         int playerZ = MathHelper.floor(player.z);
 
-        Vector3d viewVec = new Vector3d(
+        Vec3d viewVec = new Vec3d(
             mc.activeCamera.getViewVector(1.0f).x(),
             mc.activeCamera.getViewVector(1.0f).y(),
             mc.activeCamera.getViewVector(1.0f).z()
@@ -67,7 +66,7 @@ public class HitpanelManager {
         }
     }
 
-    private static Set<Side> getCandidateFacingSides(Vector3d viewVec) {
+    private static Set<Side> getCandidateFacingSides(Vec3d viewVec) {
         Set<Side> sides = new HashSet<>();
         double vx = viewVec.x();
         double vy = viewVec.y();
@@ -197,7 +196,7 @@ public class HitpanelManager {
         }
     }
 
-    public static Hitpanel findTargetHitpanel(Vector3dc origin, Vector3dc dir, double reach) {
+    public static Hitpanel findTargetHitpanel(Vec3d origin, Vec3d dir, double reach) {
         Hitpanel closest = null;
         double closestDist = Double.MAX_VALUE;
 

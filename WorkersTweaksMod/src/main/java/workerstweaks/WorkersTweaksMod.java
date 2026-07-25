@@ -17,7 +17,7 @@ import net.minecraft.core.net.command.CommandSource;
 import net.minecraft.core.net.command.TextFormatting;
 import net.minecraft.core.util.phys.HitResult;
 import net.minecraft.core.world.pos.TilePos;
-import org.joml.Vector3d;
+import workerstweaks.helper.Vec3d;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import net.minecraft.client.gui.hud.component.HudComponents;
@@ -313,13 +313,13 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 		}
 
 		if (optionReacharound.value && !isTargetingSolidBlock) {
-			Vector3d eyePos = new Vector3d(
+			Vec3d eyePos = new Vec3d(
 				mc.activeCamera.getX(1.0f),
 				mc.activeCamera.getY(1.0f),
 				mc.activeCamera.getZ(1.0f)
 			);
 
-			Vector3d viewVec = new Vector3d(
+			Vec3d viewVec = new Vec3d(
 				mc.activeCamera.getViewVector(1.0f).x(),
 				mc.activeCamera.getViewVector(1.0f).y(),
 				mc.activeCamera.getViewVector(1.0f).z()
