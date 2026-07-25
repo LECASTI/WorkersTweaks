@@ -290,6 +290,11 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 		);
 	}
 
+	public static int lastPlacedX = Integer.MIN_VALUE;
+	public static int lastPlacedY = Integer.MIN_VALUE;
+	public static int lastPlacedZ = Integer.MIN_VALUE;
+	public static int placementCooldown = 0;
+
 	public static void onClientTick() {
 		Minecraft mc = Minecraft.getMinecraft();
 		if (mc == null || mc.thePlayer == null || mc.activeCamera == null) return;
@@ -302,6 +307,10 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 
 		// 3. Perform raycast against hitpanels ONLY if player is facing/targeting air (not a solid tile)
 		boolean isTargetingSolidBlock = (mc.objectMouseOver instanceof HitResult.Tile);
+
+		if (placementCooldown > 0) {
+			placementCooldown--;
+		}
 
 		if (optionReacharound.value && !isTargetingSolidBlock) {
 			Vector3d eyePos = new Vector3d(
@@ -318,6 +327,32 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 
 			double reachDistance = 5.0;
 			currentTargetedPanel = HitpanelManager.findTargetHitpanel(eyePos, viewVec, reachDistance);
+
+			// Smart Position-Aware Placement:
+			// Trigger placement instantly when transitioning into a NEW block space (0-tick latency on edge crossing),
+			// or when placementCooldown expires for steady placement while staying in position.
+			if (currentTargetedPanel != null && GameSettings.KEY_INTERACT != null && GameSettings.KEY_INTERACT.isPressed()) {
+				float pitch = mc.thePlayer.xRot;
+				int targetX = currentTargetedPanel.targetX;
+				int targetY = currentTargetedPanel.targetY;
+				int targetZ = currentTargetedPanel.targetZ;
+
+				if (currentTargetedPanel.side == net.minecraft.core.util.helper.Side.TOP && pitch >= HitpanelManager.pitchThreshold) {
+					targetY = currentTargetedPanel.parentY - 1;
+				}
+
+				boolean isNewBlockPos = (targetX != lastPlacedX || targetY != lastPlacedY || targetZ != lastPlacedZ);
+
+				if (isNewBlockPos || placementCooldown <= 0) {
+					boolean placed = handleRightClick();
+					if (placed) {
+						lastPlacedX = targetX;
+						lastPlacedY = targetY;
+						lastPlacedZ = targetZ;
+						placementCooldown = 3; // 3-tick cooldown (~150ms) for stationary holding
+					}
+				}
+			}
 		} else {
 			currentTargetedPanel = null;
 		}
@@ -337,9 +372,9 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 
 	}
 
-	public static void handleRightClick() {
+	public static boolean handleRightClick() {
 		Minecraft mc = Minecraft.getMinecraft();
-		if (mc == null || mc.thePlayer == null || mc.hudIngame == null || currentTargetedPanel == null) return;
+		if (mc == null || mc.thePlayer == null || mc.hudIngame == null || currentTargetedPanel == null) return false;
 
 		float pitch = mc.thePlayer.xRot;
 		int targetX = currentTargetedPanel.targetX;
@@ -351,7 +386,6 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 			targetY = currentTargetedPanel.parentY - 1;
 			isDownward = true;
 		}
-
 
 		// NATIVE BLOCK PLACEMENT: Call BTA native placeItemStackOnTile
 		ItemStack heldItem = mc.thePlayer.getHeldItem();
@@ -369,18 +403,20 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 
 			if (success) {
 				mc.thePlayer.swingItem();
-			}
-		}
 
-		// Native rainbow smooth-changing hue splash message on top of hotbar (debug only)
-		if (HitpanelManager.debugMode) {
-			if (isDownward) {
-				((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("WorkersTweaks: Downward Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")", true);
-				LOGGER.info("DEBUG 2: Placed block for Downward Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")");
-			} else {
-				((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("WorkersTweaks: Reacharound Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")", true);
-				LOGGER.info("DEBUG 1: Placed block for Reacharound Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")");
+				// Native rainbow smooth-changing hue splash message on top of hotbar (debug only)
+				if (HitpanelManager.debugMode) {
+					if (isDownward) {
+						((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("WorkersTweaks: Downward Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")", true);
+						LOGGER.info("DEBUG 2: Placed block for Downward Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")");
+					} else {
+						((IHudIngame) mc.hudIngame).workerstweaks$setOverlayMessage("WorkersTweaks: Reacharound Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")", true);
+						LOGGER.info("DEBUG 1: Placed block for Reacharound Bridging at (" + targetX + ", " + targetY + ", " + targetZ + ")");
+					}
+				}
+				return true;
 			}
 		}
+		return false;
 	}
 }
