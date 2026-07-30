@@ -3,16 +3,17 @@
 	"id": "workerstweaks",
 	"version": "${version}",
 	"name": "Worker's Tweaks",
-	"description": "Quality of life worker and building tweaks for Better than Adventure.",
+	"description": "Quality of life worker and building tweaks for Better than Adventure. By WorkerDrone16",
 	"authors": [
-		"Antigravity"
+		"WorkerDrone16",
+		"Assisted by Antigravity IDE"
 	],
 	"contact": {
 		"homepage": "",
 		"sources": ""
 	},
 	"icon": "icon.png",
-	"license": "MIT",
+	"license": "CC0-1.0",
 	"environment": "client",
 	"entrypoints": {
 		"main": [
