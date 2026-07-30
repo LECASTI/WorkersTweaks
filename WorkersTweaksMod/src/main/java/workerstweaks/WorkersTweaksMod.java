@@ -293,6 +293,16 @@ public class WorkersTweaksMod implements ModInitializer, GameStartEntrypoint {
 		HUD_REACHAROUND = HudComponents.register(
 			new HudComponentReacharound("workerstweaks.reacharound", HudComponentReacharound.getDefaultLayout())
 		);
+
+		// Force BTA's native Easy Bridge options to false and save BTA's options.txt
+		try {
+			GameSettings.EASY_BRIDGE.value = false;
+			GameSettings.EASY_BRIDGE_OUTLINE.value = false;
+			GameSettings.saveOptions();
+			LOGGER.info("[WorkersTweaks] BTA Easy Bridge options forced to false and saved.");
+		} catch (Throwable t) {
+			LOGGER.warn("[WorkersTweaks] Failed to disable BTA Easy Bridge options: " + t.getMessage());
+		}
 	}
 
 	public static void onClientTick() {
